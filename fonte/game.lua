@@ -1,6 +1,7 @@
 -- title:  Horda Rubra
 -- author: GonzagaBrothers
--- desc:   Horda, portais e chefes na ponte (5 fases)
+-- desc:   Segure a Horda Rubra em cinco fases, com portais, armas e chefes
+-- version: 1.0
 -- script: lua
 -- saveid: esquadraoazul1
 

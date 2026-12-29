@@ -1,5 +1,7 @@
 # Horda Rubra
 
+![Capa](capa.png)
+
 Jogo de tiro em duas pistas para o [TIC-80](https://github.com/nesbox/TIC-80), com visual inspirado nos jogos de NES. O Esquadrão Azul atravessa cinco frentes tomadas pela Horda Rubra até a fundição onde ela fabrica suas máquinas.
 
 ©2026 by GonzagaBrothers
@@ -31,7 +33,7 @@ Arraste o dedo ou o mouse, ou use as setas. O tiro é automático.
 
 ## Como alterar
 
-Os ajustes de dificuldade ficam no começo de `fonte/game.lua`, na tabela `STG`. Os desenhos são gerados por `assets.py`, `bosses.py` e `nes.py`, e os sons por `sound.py`. Para remontar o jogo e a página (Python 3 com `numpy` e `Pillow`):
+Os ajustes de dificuldade ficam no começo de `fonte/game.lua`, na tabela `STG`. Os desenhos são gerados por `assets.py`, `bosses.py` e `nes.py`, e os sons por `sound.py`. A capa sai de `capa.py`. Para remontar o jogo e a página (Python 3 com `numpy` e `Pillow`):
 
 ```
 cd fonte
