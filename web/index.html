@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Horda Rubra</title>
+<meta name="claude:search" content="Jogo de tiro em pixel art no estilo dos jogos de NES, feito em TIC-80. Horda Rubra: um esquadrão azul atira sozinho numa ponte em perspectiva, contra uma horda vermelha, em cinco fases com portais de soma, caixas com armas e chefes. Lane shooter parecido com os anúncios de jogos de celular. Joga-se arrastando o dedo, com o mouse ou com as setas.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap');
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{color-scheme:dark;background:#0a0718;color:#fcfcfc;font:500 17px/1.4 'Pixelify Sans',ui-monospace,monospace;overflow:hidden;
+ touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#jogo{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0a0718}
+#tela{position:relative;aspect-ratio:240/136;width:min(100vw,calc((100dvh - 60px)*240/136));background:#000;box-shadow:0 0 0 3px #44009c}
+canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+#aviso{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#000c;padding:16px;font-size:20px}
+#aviso[hidden]{display:none}
+#base{height:60px;width:min(100vw,calc((100dvh - 60px)*240/136));display:flex;align-items:center;gap:8px;padding:0 8px}
+#base span{flex:1;color:#bcbcbc;font-size:15px}
+button{font:inherit;color:#fcfcfc;background:#24188c;border:0;box-shadow:inset 0 -3px #000a;min-width:64px;height:44px;padding:0 12px;cursor:pointer;touch-action:manipulation}
+button:hover{background:#44009c}button:focus-visible{outline:3px solid #f0bc3c}
+a{color:#a8e4fc}
+#dedo{display:none}
+@media (orientation:portrait) and (max-width:820px){
+ #jogo{justify-content:flex-start;padding-top:8vh}
+ #base{order:0}
+ #dedo{display:grid;flex:1;width:100%;place-content:center;justify-items:center;gap:10px;color:#cc88fc;text-align:center;
+  background:repeating-linear-gradient(90deg,#120b30 0 34px,#0a0718 34px 40px)}
+ #base span{display:none}#base button{flex:1}
+}
+@media (max-height:480px) and (orientation:landscape){
+ #tela{width:min(100vw,calc(100dvh*240/136))}
+ #base{position:fixed;right:max(4px,env(safe-area-inset-right));top:0;bottom:0;height:auto;width:auto;flex-direction:column;justify-content:center;padding:0}
+ #base span{display:none}#base button{min-width:0;width:52px;font-size:13px;padding:0;opacity:.7}
+}
+</style>
+</head>
+<body>
+<main id="jogo">
+ <div id="tela"><canvas id="c" width="240" height="136" aria-label="Horda Rubra, área do jogo"></canvas><div id="aviso">Carregando…</div></div>
+ <div id="base"><span>Arraste o mouse ou use as setas · feito em <a href="https://github.com/nesbox/TIC-80">TIC-80</a></span>
+  <button id="pausa">Pausar</button><button id="som">Som: sim</button><button id="cheia">Tela cheia</button></div>
+ <div id="dedo"><svg width="120" height="28" viewBox="0 0 30 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="#cc88fc" d="M0 3h1V2h1V1h1V0h1v7H3V6H2V5H1V4H0zM30 3h-1V2h-1V1h-1V0h-1v7h1V6h1V5h1V4h1zM7 3h3v1H7zM13 3h4v1h-4zM20 3h3v1h-3z"/></svg>Arraste o dedo aqui para mover</div>
+</main>
+<script src="engine.js"></script>
+<script src="cart.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), cv=$('c'), g=cv.getContext('2d'), aviso=$('aviso');
+const KEY='esquadraoazul1';
+let E, img, pad=0, mx=120, down=0, tapHold=0, my=68, regrab=0, lastX=0, pid=null, paused=false, som=true, ac=null, gain, nextT=0;
+
+const show=t=>{aviso.hidden=!t; aviso.textContent=t||''};
+function audio(){
+  if(ac){ if(ac.state!=='running') ac.resume().catch(()=>{}); return }
+  try{ ac=new (window.AudioContext||webkitAudioContext)({sampleRate:44100}); gain=ac.createGain(); gain.gain.value=som?.9:0; gain.connect(ac.destination); ac.resume().catch(()=>{}) }catch(e){ ac=null }
+}
+// Junta o som de todos os quadros calculados desta vez num bloco só e agenda em seguida do anterior
+function play(chunks){
+  if(!ac||ac.state!=='running'||!chunks.length) return;
+  const n=chunks.reduce((a,c)=>a+c.length,0)/2, b=ac.createBuffer(2,n,44100), L=b.getChannelData(0), R=b.getChannelData(1);
+  let k=0; for(const c of chunks) for(let i=0;i<c.length;i+=2){ L[k]=c[i]/32768; R[k++]=c[i+1]/32768 }
+  const now=ac.currentTime; if(nextT<now+.01||nextT>now+.25) nextT=now+.06;
+  const s=ac.createBufferSource(); s.buffer=b; s.connect(gain); s.start(nextT); nextT+=n/44100;
+}
+function step(){
+  // O dedo saiu da largura da tela: solta um quadro e segura de novo no meio, para o arrasto continuar
+  if(down&&!tapHold&&(mx<3||mx>236)){ mx=120; regrab=1 }
+  E._g_tick(pad,Math.max(0,Math.min(239,Math.round(mx))),my,((down&&!regrab)||tapHold>0)?1:0); regrab=0; if(tapHold>0) tapHold--;
+  E._g_sound(); const p=E._g_samples()>>1; return E.HEAP16.slice(p,p+E._g_count());
+}
+function draw(){
+  const src=E._g_screen(), o=img.data;
+  for(let y=0;y<136;y++){ const a=src+((y+4)*256+8)*4; o.set(E.HEAPU8.subarray(a,a+960),y*960) }
+  g.putImageData(img,0,0);
+}
+let last=0, acc=0, saved=0;
+function loop(t){
+  requestAnimationFrame(loop); if(paused){ last=t; return }
+  acc=Math.min(acc+(t-last),70); last=t; const ch=[];
+  while(acc>=16.6){ ch.push(step()); acc-=1000/60 }
+  if(ch.length){ draw(); play(ch) }
+  const er=E.UTF8ToString(E._g_err()); if(er){ paused=true; show('O jogo parou por um erro: '+er) }
+  const r=E.HEAPU32[E._g_pmem()>>2]; if(r!==saved){ saved=r; try{localStorage.setItem(KEY,r)}catch(e){} }
+}
+function pause(p){ if(!E) return; paused=p; $('pausa').textContent=p?'Continuar':'Pausar'; show(p?'Jogo pausado. Toque para continuar.':''); down=0; pad=0; pid=null; if(ac) p?ac.suspend():ac.resume() }
+
+const area=$('jogo');
+area.addEventListener('pointerdown',e=>{ if(e.target.closest('button,a')) return; audio(); if(paused){ pause(false); return }
+  if(pid!==null) return; pid=e.pointerId; lastX=e.clientX; const q=cv.getBoundingClientRect(), fx=(e.clientX-q.left)*240/q.width, fy=(e.clientY-q.top)*136/q.height;
+  mx=Math.max(4,Math.min(235,fx)); my=Math.max(0,Math.min(135,Math.round(fy))); down=1; tapHold=3; try{area.setPointerCapture(pid)}catch(_){ } });
+area.addEventListener('pointermove',e=>{ if(e.pointerId!==pid) return; mx+=(e.clientX-lastX)*240/cv.clientWidth; lastX=e.clientX });
+const up=e=>{ if(e.pointerId===pid){ pid=null; down=0 } }; area.addEventListener('pointerup',up); area.addEventListener('pointercancel',up);
+document.addEventListener('contextmenu',e=>e.preventDefault());
+const K={ArrowLeft:4,ArrowRight:8,KeyA:4,KeyD:8,Space:16,Enter:16,KeyZ:16};
+addEventListener('keydown',e=>{ if(e.target.closest?.('button,a')&&(e.code==='Space'||e.code==='Enter')) return; audio();
+  if((e.code==='KeyP'||e.code==='Escape')&&!e.repeat){ pause(!paused); return } if(K[e.code]){ e.preventDefault(); if(paused&&!e.repeat) pause(false); pad|=K[e.code] } });
+addEventListener('keyup',e=>{ if(K[e.code]) pad&=~K[e.code] });
+addEventListener('blur',()=>{pad=0}); document.addEventListener('visibilitychange',()=>{ if(document.hidden&&!paused) pause(true) });
+$('pausa').onclick=e=>{ pause(!paused); e.currentTarget.blur() };
+$('som').onclick=e=>{ audio(); som=!som; if(gain) gain.gain.value=som?.9:0; e.currentTarget.textContent='Som: '+(som?'sim':'não'); e.currentTarget.blur() };
+$('cheia').onclick=async e=>{ e.currentTarget.blur(); try{ if(document.fullscreenElement) await document.exitFullscreen(); else { await document.documentElement.requestFullscreen(); await screen.orientation?.lock?.('landscape').catch(()=>{}) } }catch(_){ } };
+
+TicEngine().then(m=>{
+  E=m; const c=Uint8Array.from(atob(CART),x=>x.charCodeAt(0)), p=E._malloc(c.length); E.HEAPU8.set(c,p);
+  E._g_init(p,c.length,44100); img=g.createImageData(240,136);
+  try{ saved=+localStorage.getItem(KEY)||0 }catch(e){} E.HEAPU32[E._g_pmem()>>2]=saved;
+  show(''); last=performance.now(); requestAnimationFrame(loop);
+}).catch(e=>show('Não consegui iniciar o jogo neste navegador: '+e.message));
+}
+</script>
+</body>
+</html>
