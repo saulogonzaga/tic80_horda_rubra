@@ -9,7 +9,7 @@ Jogo de tiro em duas pistas para o [TIC-80](https://github.com/nesbox/TIC-80), c
 - **No TIC-80:** abra `horda-rubra.tic`.
 - **No navegador:** abra `web/index.html`, no celular ou no PC.
 
-Arraste o dedo ou o mouse, ou use as setas. O tiro é automático. Na tela inicial, toque nos lados do nome da fase para treinar qualquer uma.
+Arraste o dedo ou o mouse, ou use as setas. O tiro é automático.
 
 ## Regras
 

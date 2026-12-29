@@ -518,9 +518,8 @@ function title()
  shade(17,57)
  for i=0,1 do print("HORDA",62-i*2,23-i*2,i==0 and DR or RD,true,4) print("RUBRA",62-i*2,49-i*2,i==0 and UA or WH,true,4) end
  for i=0,5 do local a=A["f8"..((frame//9+i)%2)] local k=i%3 spr(a[1],(i<3 and 3 or 186)+k*17,72-a[3]*8-(k==1 and 0 or 5),TR,1,0,0,a[2],a[3]) end
- TA("< FASE "..sel..": "..STG[sel].nm.." >",78,UB,K)
- if frame//20%3>0 then T("TOQUE PARA JOGAR",120,89,WH,K) end
- T("ARRASTE O DEDO OU USE AS SETAS",120,99,LB,K) foot()
+ if frame//20%3>0 then T("TOQUE PARA JOGAR",120,83,WH,K) end
+ T("ARRASTE O DEDO OU USE AS SETAS",120,96,LB,K) foot()
  if pmem(0)>0 then rect(0,0,240,14,K) T("RECORDE: "..pmem(0).." INIMIGOS",120,4,YE) end end
 
 STORY={"A HORDA RUBRA TOMOU A METR`OPOLE.","S`O O ESQUADR~AO AZUL AINDA RESISTE,","E O CAMINHO AT`E A FUNDI|C~AO, ONDE","ELA FABRICA SUAS M`AQUINAS,","PASSA POR CINCO FRENTES."}
@@ -554,22 +553,17 @@ function tap() local _,_,md=mouse() local t=(md and not pt) pt=md
  return t or btnp(4) or btnp(5) or keyp(48) or keyp(50) end
 function play(k,nn,ww,ll,kk) newgame(k,nn,ww,ll,kk) scroll=0 mode="play" pmd=true pmx=mouse() end
 -- perder volta ao comeco. Quem escolheu a fase no titulo (treino) recomeca nela, com 10 soldados
-function start() if sel==1 then play(1) else play(sel,10,2,2) end end
-function choose(d) sel=(sel-1+d)%5+1 setstage(sel) snd(7,"C-5",5,2,8) end
-function totitle() setstage(sel) mode="title" n=3 w=1 lv=1 form() turbo=0 end
-function BOOT() scroll=0 sel=1 newgame(1) totitle() pt=true end
+function totitle() setstage(1) mode="title" n=3 w=1 lv=1 form() turbo=0 end
+function BOOT() scroll=0 newgame(1) totitle() pt=true end
 function TIC()
  if frame==nil then BOOT() end
  ambience()
  local t=tap()
- if mode=="title" then title()
-  if btnp(2) then choose(-1) elseif btnp(3) then choose(1)
-  elseif t then local x,y,md=mouse() if md and y>=74 and y<=87 then choose(x<120 and -1 or 1)
-   elseif sel==1 then mode="story" stt=0 else start() end end
- elseif mode=="story" then story() if t then if stt<9999 then stt=9999 else start() end end
+ if mode=="title" then title() if t then mode="story" stt=0 end
+ elseif mode=="story" then story() if t then if stt<9999 then stt=9999 else play(1) end end
  elseif mode=="play" then update() if mode~="play" then endt=frame/60 end scene()
  elseif mode=="end" then ending() if lock<=0 and t then totitle() end
  else panel() if lock<=0 and t then
-   if mode=="over" then if sel==1 then play(1) else start() end
+   if mode=="over" then play(1)
    elseif stage<5 then play(stage+1,half_(),w,lv,kills) else mode="end" lock=90 end end end
 end

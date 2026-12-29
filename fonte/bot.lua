@@ -25,7 +25,7 @@ end
 if QUIET then
  local up=update local bd=bossai function bossai(s) local h=boss bd(s) if h and not boss then trace('   chefe morto em '..F(h.c/60)..'s d='..string.format('%.1f',h.d)) end end
  function TIC() if frame==nil then BOOT() end math.randomseed(SEED or 1)
-  totitle() if START then play(START,NN or 10,2,LV0 or 2) else start() end local g=0
+  totitle() if START then play(START,NN or 10,2,LV0 or 2) else play(1) end local g=0
   while mode=="play" and frame<60*420 do up() fx={} tx={} end
   trace(string.format("%s seed %d f%d: %s t=%d n=%d w=%d.%d kills=%d perdidos=%d",BMODE,SEED or 1,stage,mode,frame//60,n,w,lv,kills,lost)) exit() end
 end
