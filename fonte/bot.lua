@@ -3,6 +3,7 @@ BMODE=BMODE or "mix"
 _log=0
 function input()
  local near,thr=9,0 for _,e in ipairs(en) do local d=e.d-(e.t==4 and .6 or 0) if d<near then near=d end if e.d<2.9 then thr=thr+e.hp end end
+ FILL=(FILL or 0) FN=(FN or 0)+1 for _,e in ipairs(en) do if e.d<2.8 then FILL=FILL+1 end end
  local sw,sx=0,0 for _,e in ipairs(en) do local d=e.d-(e.t==4 and .6 or 0) if d<near+(WIN or .45) then sw=sw+1 sx=sx+e.u end end
  local g for _,o in ipairs(ob) do if not g or o.d<g.d then g=o end end
  local want=sw>0 and sx/sw or 0 local lim=1-half
@@ -23,5 +24,5 @@ if QUIET then
  function TIC() if frame==nil then BOOT() end math.randomseed(SEED or 1)
   totitle() if START then play(START,NN or 10,2,LV0 or 2) else play(1) end local g=0
   while mode=="play" and frame<60*420 do up() fx={} tx={} end
-  trace(string.format("%s seed %d f%d: %s t=%d n=%d w=%d.%d kills=%d perdidos=%d",BMODE,SEED or 1,stage,mode,frame//60,n,w,lv,kills,lost)) exit() end
+  trace(string.format("%s seed %d f%d: %s t=%d n=%d w=%d.%d kills=%d perdidos=%d fill=%.1f",BMODE,SEED or 1,stage,mode,frame//60,n,w,lv,kills,lost,FILL/FN)) exit() end
 end

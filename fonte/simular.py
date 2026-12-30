@@ -19,5 +19,5 @@ i=0
 for k in ST:
     o=[]
     for c in C:
-        L=R[i:i+N]; i+=N; T=sorted(int(re.search(r't=(\d+)',l)[1]) for l in L); o.append(f"{c[0]} {sum(' win ' in l for l in L)*100//N}% ({T[0]}/{T[N//2]})")
+        L=R[i:i+N]; i+=N; T=sorted(int(re.search(r't=(\d+)',l)[1]) for l in L); o.append(f"{c[0]} {sum(' win ' in l for l in L)*100//N}% ({T[0]}/{T[N//2]}) perto {sum(float(l.split('fill=')[1]) for l in L)/N:.0f}")
     print('fase',k,' | '.join(o))

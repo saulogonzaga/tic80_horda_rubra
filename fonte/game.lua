@@ -1,7 +1,7 @@
 -- title:  Horda Rubra
 -- author: GonzagaBrothers
 -- desc:   Segure a Horda Rubra em cinco fases, com portais, armas e chefes
--- version: 1.1
+-- version: 1.2
 -- script: lua
 -- saveid: esquadraoazul1
 
@@ -14,26 +14,29 @@ TURBO=.6         -- segundos de tiro acelerado por soldado que passar do limite
 TURBOMAX=4       -- maximo acumulado, em segundos
 VF=0.0100        -- velocidade do chao, portais e caixas
 WPN={
- {n="PISTOLA",      per=22,dmg=1.0,rng=6.2,spd=.13},
- {n="METRALHADORA", per=8, dmg=.72,rng=6.2,spd=.16},
- {n="ESPINGARDA",   per=36,dmg=1.05,rng=3.5,spd=.14},
- {n="FOGUETE",      per=72,dmg=4.4,rng=6.2,spd=.085},
+ {n="PISTOLA",      per=22,dmg=1.0,rng=2.25,spd=.13},
+ {n="METRALHADORA", per=8, dmg=.72,rng=2.25,spd=.16},
+ {n="ESPINGARDA",   per=36,dmg=1.05,rng=2,spd=.14},
+ {n="FOGUETE",      per=72,dmg=4.4,rng=2.25,spd=.085},
 }
 LVL={1,1.45,2}
 -- fases: off/k = ponto da curva de portais, caixas e tipos de inimigo; r0/r1 = inimigos por segundo no comeco e no fim;
 -- gap = respiro entre ondas, em segundos; eh = vida da horda; ve = velocidade; bh = horda durante os chefes;
 -- run/sh = corredores e escudeiros por onda; gv = quanto os portais nascem negativos; cx = dureza das caixas; bs = vida dos 5 chefes
 STG={
- {nm="METR`OPOLE NOTURNA",off=0,k=1,r0=1.6,r1=10.5,gap=7,eh=0.483,ve=.0118,bh=.5,run=0,sh=0,gv=0.5,cx=1.2,bs={470,760,1080,1400,1440}},
- {nm="CIDADE EM RU`INAS",off=70,k=.75,r0=2.6,r1=11.5,gap=6,eh=0.430,ve=.0115,bh=.5,run=2,sh=0,gv=0.5,cx=1.2,bs={780,960,1150,1340,1600}},
- {nm="USINA QU`IMICA",off=80,k=.75,r0=3.4,r1=12.5,gap=5,eh=0.270,ve=.0118,bh=.5,run=3,sh=1,gv=1,cx=1.2,bs={760,930,1080,1260,1620}},
- {nm="ESTA|C~AO ESPACIAL",off=90,k=.75,r0=4.2,r1=13.5,gap=4,eh=0.2,ve=.0121,bh=.5,run=3,sh=1,gv=.75,cx=1.2,bs={740,900,980,1180,1260}},
- {nm="FUNDI|C~AO",off=100,k=.75,r0=5,r1=15,gap=4,eh=0.172,ve=.0121,bh=.5,run=4,sh=2,gv=0.75,cx=1.2,bs={730,850,930,1080,1280}},
+ {nm="METR`OPOLE NOTURNA",off=0,k=1,r0=1.6,r1=10.5,gap=7,eh=0.229,ve=0.0085,bh=.5,run=0,sh=0,gv=0.5,cx=1.2,bs={280,440,630,820,850}},
+ {nm="CIDADE EM RU`INAS",off=70,k=.75,r0=2.6,r1=11.5,gap=6,eh=0.230,ve=0.0083,bh=.5,run=2,sh=0,gv=0.5,cx=1.2,bs={480,590,710,830,990}},
+ {nm="USINA QU`IMICA",off=80,k=.75,r0=3.4,r1=12.5,gap=5,eh=0.182,ve=0.0085,bh=.5,run=3,sh=1,gv=1,cx=1.2,bs={540,660,770,900,1160}},
+ {nm="ESTA|C~AO ESPACIAL",off=90,k=.75,r0=4.2,r1=13.5,gap=4,eh=0.135,ve=0.0087,bh=.5,run=3,sh=1,gv=.75,cx=1.2,bs={530,640,700,850,900}},
+ {nm="FUNDI|C~AO",off=100,k=.75,r0=5,r1=15,gap=4,eh=0.129,ve=0.0087,bh=.5,run=4,sh=2,gv=0.75,cx=1.2,bs={520,600,660,770,910}},
 }
-BANDA=1.2         -- largura do bloco da horda (o corredor todo tem 2)
+BANDA=1.8         -- largura do bloco da horda (o corredor todo tem 2)
 ITEM=12          -- segundos entre um item e outro
 LARG=.62         -- largura de portais e caixas
-ATRAI=.0045      -- quanto os inimigos se desviam para o esquadrao quando chegam perto
+ATRAI=.006      -- quanto os inimigos se desviam para o esquadrao quando chegam perto
+DURO=.35         -- dureza de portais e caixas (o alcance das armas e curto)
+MULT=2.6         -- multiplica a quantidade de inimigos comuns
+RALO=.45         -- horda que continua vindo no respiro entre ondas
 ONDA=8           -- segundos de ataque em cada onda
 BOSS={{t=60,k="bA"},{t=120,k="bB"},{t=180,k="bA",pal=1},{t=240,k="bB",pal=2},{t=300,k="bC",big=true}}
 
@@ -218,12 +221,12 @@ THP={1,3,7,1,34} -- comum, medio, forte, corredor, escudeiro
 function HPM(s) return .9+s/150 end
 function rate(s) -- inimigos por segundo; ondas com respiro
  if s<4 then return 0 end
- local b=SG.r0+(SG.r1-SG.r0)*MN(1,s/STAGE) if stage==1 and s<20 then b=.75 end
- local c=s%(ONDA+SG.gap) local k=c<ONDA and 1.65 or .12
+ local b=(SG.r0+(SG.r1-SG.r0)*MN(1,s/STAGE))*MULT if stage==1 and s<20 then b=.75 end
+ local c=s%(ONDA+SG.gap) local k=c<ONDA and 1.5 or RALO
  if boss then k=k*SG.bh end
  return b*k end
 function put(t,u,d,s,v,p) -- um inimigo do tipo t
- if #en<230 then en[#en+1]={u=MX(-.93,MN(.93,u)),d=d,hp=t==4 and 1 or MX(1,THP[t]*HPM(se(s))*SG.eh),t=t,v=v,p=p or R(0,15)} end end
+ if #en<290 then en[#en+1]={u=MX(-.93,MN(.93,u)),d=d,hp=t==4 and 1 or MX(1,THP[t]*HPM(se(s))*SG.eh),t=t,v=v,p=p or R(0,15)} end end
 function special(s) -- corredores no respiro, escudeiros abrindo a onda
  local L=(ONDA+SG.gap)*60 local c=frame%L local w=frame//L if s<20 then return end
  if SG.run>0 and c>=ONDA*60 and (c-ONDA*60)%24==0 and (c-ONDA*60)//24<SG.run+s//100 then
@@ -232,7 +235,7 @@ function special(s) -- corredores no respiro, escudeiros abrindo a onda
  if SG.sh>0 and s>=30 and c%150==40 and c//150<SG.sh and not(boss and boss.big) then
   local u=MX(-.8,MN(.8,hc+(R()-.5)*.5)) local v=SG.ve*.9 put(5,u,5.6,s,v)
   for i=0,3 do put(tier(se(s)),u+(i%2-.5)*.1,5.95+i//2*.35,s,v) end end end
-function row(k,d,s) for i=1,k do if #en<200 then local t=tier(se(s))
+function row(k,d,s) for i=1,k do if #en<260 then local t=tier(se(s))
   en[#en+1]={u=MX(-.93,MN(.93,hc+BANDA*((i-.5+R()*.8-.4)/k-.5))),d=d+R()*.25,hp=MX(1,THP[t]*HPM(se(s))*SG.eh),t=t,v=SG.ve*(.94+R()*.12),p=R(0,15)} end end end
 
 function slot() local c repeat c=R(-1,1)*.6 until c~=lastc lastc=c return c end
@@ -240,7 +243,7 @@ function mkob(s)
  s=se(s)
  local c=slot() local a,z=c-LARG/2,c+LARG/2
  obn=obn+1 local base=1+s/22
- local need=1.6+s*.085          -- dano para o portal subir 1 ponto
+ local need=(1.6+s*.085)*DURO          -- dano para o portal subir 1 ponto
  if obn%10==8 then -- raros: x2 de um lado, /2 do outro
   local f=R()<.5
   ob[#ob+1]={k="g",u0=-.95,u1=-.04,d=6,op=f and "x" or "/",val=2}
@@ -248,7 +251,7 @@ function mkob(s)
  elseif obn%3==0 then
   local ww=w if obn==3 and stage==1 then ww=2 elseif R()<.6 or w==1 then ww=R(2,4) end
   if ww==w and lv>=3 then ww=2+(w-1)%3 end
-  local hp=F((6+s*1.7)*SG.cx)
+  local hp=F((6+s*1.7)*SG.cx*DURO)
   ob[#ob+1]={k="c",u0=a,u1=z,d=6,hp=hp,w=ww}
  else
   local v=obn==1 and 1 or obn==2 and stage==1 and 0 or R(0,2)-MN(6,F(1+SG.gv+s/40))
@@ -330,10 +333,10 @@ function update()
  input() local lim=MX(.35,1-half) su=MX(-lim,MN(lim,su))
  scroll=scroll+VF
  -- horda: um bloco que serpenteia pelo corredor
- hc=hc+hv if AB(hc)>.5 then hv=-hv hc=hc>0 and .5 or -.5 end if frame%240==0 then hv=(R()<.5 and -1 or 1)*(.001+R()*.004) end
+ hc=hc+hv local lm=MX(.05,.95-BANDA/2) if AB(hc)>lm then hv=-hv hc=hc>0 and lm or -lm end if frame%240==0 then hv=(R()<.5 and -1 or 1)*(.001+R()*.004) end
  if not(boss and boss.dead) and not(bi>#BOSS and not boss) then
   spawnacc=spawnacc+rate(s)/60 special(s)
-  local g=(stage==1 and s<20) and 1 or MN(8,2+F(s/30)) if spawnacc>=g then spawnacc=spawnacc-g row(g,6,s) end end
+  local g=(stage==1 and s<20) and 1 or MN(12,3+F(s/25)) if spawnacc>=g then spawnacc=spawnacc-g row(g,6,s) end end
  -- portais e caixas
  nextob=nextob-1 if nextob<=0 and (bi<=#BOSS or boss and not boss.dead) then mkob(s) nextob=ITEM*60 if obn==1 then ob[1].d=3.6 ob[1].u0=-LARG/2 ob[1].u1=LARG/2 nextob=200 end end
  -- chefes
@@ -344,7 +347,7 @@ function update()
  -- inimigos
  local o={} for _,e in ipairs(en) do
   if not e.dead then e.d=e.d-e.v
-   if e.d<2.2 and e.d>D0 then -- fim da mureta: avancam sobre o esquadrao
+   if e.d<2.6 and e.d>D0 then -- fim da mureta: avancam sobre o esquadrao
      local du=su-e.u if AB(du)>.05 then e.u=e.u+(du>0 and ATRAI or -ATRAI) end end
    if e.d<=D0 and not e.past then
      if AB(e.u-su)<half+.08 then e.dead=true boom(X(e.u,e.d),Y(e.d)-10,true) lose(1) else e.past=true end end
