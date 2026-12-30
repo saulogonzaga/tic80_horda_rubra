@@ -11,7 +11,7 @@ Jogo de tiro em perspectiva para o [TIC-80](https://github.com/nesbox/TIC-80), c
 - **No TIC-80:** abra `horda-rubra.tic`.
 - **No navegador:** abra `web/index.html`, no celular ou no PC.
 
-Arraste o dedo ou o mouse, ou use as setas. O tiro é automático.
+Arraste o dedo ou o mouse sobre a imagem do jogo, ou use as setas. O tiro é automático.
 
 ## Regras
 

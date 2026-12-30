@@ -1,7 +1,8 @@
 -- title:  Horda Rubra
 -- author: GonzagaBrothers
 -- desc:   Segure a Horda Rubra em cinco fases, com portais, armas e chefes
--- version: 1.2
+-- version: 1.3
+-- input:  mouse
 -- script: lua
 -- saveid: esquadraoazul1
 
@@ -321,7 +322,7 @@ function bullets()
  bl=out end
 
 function input()
- local mx,my,md=mouse()
+ local mx,my,md=mouse() if mx>=247 and my>=247 then md=false end -- dedo fora da imagem: o TIC-80 manda 255,255
  if md and pmd then local dx=mx-pmx if AB(dx)<120 then su=su+dx/100*1.3 end end
  pmx=mx pmd=md
  local v=.024
@@ -487,6 +488,11 @@ function world()
  vbank(0) poke(0x3FF9,shake>0 and R(-2,2) or 0) if not cityok then city() cityok=true end floor_()
  vbank(1) poke(0x3FF8,TR) poke(0x3FF9,shake>0 and R(-1,1) or 0) cls(TR) pal()
  if shake>0 then shake=shake-1 end end
+function slider() -- no comeco da fase, mostra que o controle e arrastar na imagem
+ local y=129 rect(56,y-5,128,11,K) local c=frame//15%2==0 and WH or LB
+ tri(60,y,65,y-4,65,y+4,c) tri(179,y,174,y-4,174,y+4,c)
+ for x=70,165,8 do rect(x,y,5,1,LG) end
+ local x=120+math.sin(frame/22)*44 rect(x-7,y-3,14,7,BL) rect(x-7,y-3,14,1,LB) end
 function scene()
  world()
  -- junta tudo por distancia: horda ja vem ordenada
@@ -502,6 +508,7 @@ function scene()
  if n>0 then dsquad() end dfx()
  if flash>0 then flash=flash-1 end
  if intro>0 and mode=="play" then intro=intro-1 if intro<140 then T("FASE "..stage,120,38,YE,K) TA(SG.nm,50,WH,K) end end
+ if mode=="play" and frame<330 then slider() end
  if msg then msg.t=msg.t-1 if msg.t//6%4>0 then T(msg.s,120,24,msg.c,K) end if msg.t<=0 then msg=nil end end
  hud() end
 
@@ -555,7 +562,6 @@ function half_() return MX(1,(n+1)//2) end -- metade do esquadrao segue para a p
 function tap() local _,_,md=mouse() local t=(md and not pt) pt=md
  return t or btnp(4) or btnp(5) or keyp(48) or keyp(50) end
 function play(k,nn,ww,ll,kk) newgame(k,nn,ww,ll,kk) scroll=0 mode="play" pmd=true pmx=mouse() end
--- perder volta ao comeco. Quem escolheu a fase no titulo (treino) recomeca nela, com 10 soldados
 function totitle() setstage(1) mode="title" n=3 w=1 lv=1 form() turbo=0 end
 function BOOT() scroll=0 newgame(1) totitle() pt=true end
 function TIC()
