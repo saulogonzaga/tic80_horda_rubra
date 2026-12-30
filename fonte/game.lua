@@ -1,7 +1,7 @@
 -- title:  Horda Rubra
 -- author: GonzagaBrothers
 -- desc:   Segure a Horda Rubra em cinco fases, com portais, armas e chefes
--- version: 1.0
+-- version: 1.1
 -- script: lua
 -- saveid: esquadraoazul1
 
@@ -24,12 +24,16 @@ LVL={1,1.45,2}
 -- gap = respiro entre ondas, em segundos; eh = vida da horda; ve = velocidade; bh = horda durante os chefes;
 -- run/sh = corredores e escudeiros por onda; gv = quanto os portais nascem negativos; cx = dureza das caixas; bs = vida dos 5 chefes
 STG={
- {nm="METR`OPOLE NOTURNA",off=0,k=1,r0=1.6,r1=10.5,gap=7,eh=0.21,ve=.0118,bh=.5,run=0,sh=0,gv=0.5,cx=1.2,bs={260,420,600,780,800}},
- {nm="CIDADE EM RU`INAS",off=70,k=.75,r0=2.6,r1=11.5,gap=6,eh=0.215,ve=.0115,bh=.5,run=2,sh=0,gv=0.5,cx=1.2,bs={490,600,720,840,1000}},
- {nm="USINA QU`IMICA",off=80,k=.75,r0=3.4,r1=12.5,gap=5,eh=0.15,ve=.0118,bh=.5,run=3,sh=1,gv=1,cx=1.2,bs={510,620,720,840,1080}},
- {nm="ESTA|C~AO ESPACIAL",off=90,k=.75,r0=4.2,r1=13.5,gap=4,eh=0.135,ve=.0121,bh=.5,run=3,sh=1,gv=.75,cx=1.2,bs={530,640,700,840,900}},
- {nm="FUNDI|C~AO",off=100,k=.75,r0=5,r1=15,gap=4,eh=0.11,ve=.0121,bh=.5,run=4,sh=2,gv=0.75,cx=1.2,bs={540,630,690,800,950}},
+ {nm="METR`OPOLE NOTURNA",off=0,k=1,r0=1.6,r1=10.5,gap=7,eh=0.483,ve=.0118,bh=.5,run=0,sh=0,gv=0.5,cx=1.2,bs={470,760,1080,1400,1440}},
+ {nm="CIDADE EM RU`INAS",off=70,k=.75,r0=2.6,r1=11.5,gap=6,eh=0.430,ve=.0115,bh=.5,run=2,sh=0,gv=0.5,cx=1.2,bs={780,960,1150,1340,1600}},
+ {nm="USINA QU`IMICA",off=80,k=.75,r0=3.4,r1=12.5,gap=5,eh=0.270,ve=.0118,bh=.5,run=3,sh=1,gv=1,cx=1.2,bs={760,930,1080,1260,1620}},
+ {nm="ESTA|C~AO ESPACIAL",off=90,k=.75,r0=4.2,r1=13.5,gap=4,eh=0.2,ve=.0121,bh=.5,run=3,sh=1,gv=.75,cx=1.2,bs={740,900,980,1180,1260}},
+ {nm="FUNDI|C~AO",off=100,k=.75,r0=5,r1=15,gap=4,eh=0.172,ve=.0121,bh=.5,run=4,sh=2,gv=0.75,cx=1.2,bs={730,850,930,1080,1280}},
 }
+BANDA=1.2         -- largura do bloco da horda (o corredor todo tem 2)
+ITEM=12          -- segundos entre um item e outro
+LARG=.62         -- largura de portais e caixas
+ATRAI=.0045      -- quanto os inimigos se desviam para o esquadrao quando chegam perto
 ONDA=8           -- segundos de ataque em cada onda
 BOSS={{t=60,k="bA"},{t=120,k="bB"},{t=180,k="bA",pal=1},{t=240,k="bB",pal=2},{t=300,k="bC",big=true}}
 
@@ -172,9 +176,6 @@ function floor_()
    if d<4.4 then line(X(-1,d),yd,X(1,d),yd,K) if d<2.6 then line(X(-1,d),yd+1,X(1,d),yd+1,(gl and r%3==0) and gl or md) end
     for a=0,nu do local u=-1+a*2/nu+sg if u<1 then line(X(u,e),ye,X(u,d),yd,(gl and (a*7+r*3)%5==0) and gl or K) end end end
   end end
- -- faixas amarelas
- for i=0,6 do local d=1+i*.9-(scroll%.9) if d<5 and d>.7 then local e=d+.35 d=MX(d,.95)
-   quad(X(-.52,e),Y(e),X(-.48,e),Y(e),X(-.47,d),Y(d),X(-.53,d),Y(d),YE) end end
  -- muretas
  for s=-1,1,2 do local u=1.04*s
   quad(X(u,6.1),32,X(u,1),125,X(u,1),138,X(u,6.1),35,K)
@@ -187,7 +188,7 @@ end
 -- ===== partida =====
 function newgame(k,nn,ww,ll,kk)
  if stage~=k or not SG then setstage(k) end
- frame=0 su=.45 n=nn or 1 w=ww or 1 lv=ll or 1 acc_=0 who=0 kills=kk or 0 lost=0 intro=150
+ frame=0 su=0 hc=0 hv=.004 n=nn or 1 w=ww or 1 lv=ll or 1 acc_=0 who=0 kills=kk or 0 lost=0 intro=150
  en={} ob={} bl={} fx={} tx={} boss=nil bi=1 nextob=1 obn=0 spawnacc=0 shake=0 flash=0 msg=nil lasthit=-99 turbo=0
  for i=1,20 do mz={} end form() end
 function form() -- posicoes do esquadrao
@@ -222,34 +223,36 @@ function rate(s) -- inimigos por segundo; ondas com respiro
  if boss then k=k*SG.bh end
  return b*k end
 function put(t,u,d,s,v,p) -- um inimigo do tipo t
- if #en<230 then en[#en+1]={u=MX(-.93,MN(-.07,u)),d=d,hp=t==4 and 1 or MX(1,THP[t]*HPM(se(s))*SG.eh),t=t,v=v,p=p or R(0,15)} end end
+ if #en<230 then en[#en+1]={u=MX(-.93,MN(.93,u)),d=d,hp=t==4 and 1 or MX(1,THP[t]*HPM(se(s))*SG.eh),t=t,v=v,p=p or R(0,15)} end end
 function special(s) -- corredores no respiro, escudeiros abrindo a onda
  local L=(ONDA+SG.gap)*60 local c=frame%L local w=frame//L if s<20 then return end
  if SG.run>0 and c>=ONDA*60 and (c-ONDA*60)%24==0 and (c-ONDA*60)//24<SG.run+s//100 then
-  if c==ONDA*60 then runu=-.85+R()*.7 snd(7,"A-5",8,3,8,2) end
+  if c==ONDA*60 then runu=-.8+R()*1.6 snd(7,"A-5",8,3,8,2) end
   put(4,runu+(R()-.5)*.16,6,s,SG.ve*2) end
  if SG.sh>0 and s>=30 and c%150==40 and c//150<SG.sh and not(boss and boss.big) then
-  local u=-.82+R()*.62 local v=SG.ve*.9 put(5,u,5.6,s,v)
+  local u=MX(-.8,MN(.8,hc+(R()-.5)*.5)) local v=SG.ve*.9 put(5,u,5.6,s,v)
   for i=0,3 do put(tier(se(s)),u+(i%2-.5)*.1,5.95+i//2*.35,s,v) end end end
 function row(k,d,s) for i=1,k do if #en<200 then local t=tier(se(s))
-  en[#en+1]={u=-.93+.86*(i-.5+R()*.8-.4)/k,d=d+R()*.25,hp=MX(1,THP[t]*HPM(se(s))*SG.eh),t=t,v=SG.ve*(.94+R()*.12),p=R(0,15)} end end end
+  en[#en+1]={u=MX(-.93,MN(.93,hc+BANDA*((i-.5+R()*.8-.4)/k-.5))),d=d+R()*.25,hp=MX(1,THP[t]*HPM(se(s))*SG.eh),t=t,v=SG.ve*(.94+R()*.12),p=R(0,15)} end end end
 
+function slot() local c repeat c=R(-1,1)*.6 until c~=lastc lastc=c return c end
 function mkob(s)
  s=se(s)
+ local c=slot() local a,z=c-LARG/2,c+LARG/2
  obn=obn+1 local base=1+s/22
  local need=1.6+s*.085          -- dano para o portal subir 1 ponto
- if obn%16==11 then -- raros: x2 de um lado, /2 do outro
+ if obn%10==8 then -- raros: x2 de um lado, /2 do outro
   local f=R()<.5
-  ob[#ob+1]={k="g",u0=.08,u1=.49,d=6,op=f and "x" or "/",val=2}
-  ob[#ob+1]={k="g",u0=.55,u1=.96,d=6,op=f and "/" or "x",val=2,pair=true}
+  ob[#ob+1]={k="g",u0=-.95,u1=-.04,d=6,op=f and "x" or "/",val=2}
+  ob[#ob+1]={k="g",u0=.04,u1=.95,d=6,op=f and "/" or "x",val=2,pair=true}
  elseif obn%3==0 then
   local ww=w if obn==3 and stage==1 then ww=2 elseif R()<.6 or w==1 then ww=R(2,4) end
   if ww==w and lv>=3 then ww=2+(w-1)%3 end
   local hp=F((6+s*1.7)*SG.cx)
-  ob[#ob+1]={k="c",u0=.1,u1=.95,d=6,hp=hp,w=ww}
+  ob[#ob+1]={k="c",u0=a,u1=z,d=6,hp=hp,w=ww}
  else
   local v=obn==1 and 1 or obn==2 and stage==1 and 0 or R(0,2)-MN(6,F(1+SG.gv+s/40))
-  ob[#ob+1]={k="g",u0=.1,u1=.95,d=6,op="+",val=v,need=need,a=0,cap=MN(3+F(s/45),9)} end end
+  ob[#ob+1]={k="g",u0=a,u1=z,d=6,op="+",val=v,need=need,a=0,cap=MN(3+F(s/45),9)} end end
 
 function fire()
  local W_=WPN[w] local m=MN(n,MAXVIS) local sh=MN(m,10) local mul=m/sh*LVL[lv]
@@ -326,22 +329,23 @@ function update()
  frame=frame+1 local s=frame/60
  input() local lim=MX(.35,1-half) su=MX(-lim,MN(lim,su))
  scroll=scroll+VF
- -- horda
+ -- horda: um bloco que serpenteia pelo corredor
+ hc=hc+hv if AB(hc)>.5 then hv=-hv hc=hc>0 and .5 or -.5 end if frame%240==0 then hv=(R()<.5 and -1 or 1)*(.001+R()*.004) end
  if not(boss and boss.dead) and not(bi>#BOSS and not boss) then
   spawnacc=spawnacc+rate(s)/60 special(s)
   local g=(stage==1 and s<20) and 1 or MN(8,2+F(s/30)) if spawnacc>=g then spawnacc=spawnacc-g row(g,6,s) end end
  -- portais e caixas
- nextob=nextob-1 if nextob<=0 and (bi<=#BOSS or boss and not boss.dead) then mkob(s) nextob=315 if obn==1 then ob[1].d=3.6 nextob=70 end end
+ nextob=nextob-1 if nextob<=0 and (bi<=#BOSS or boss and not boss.dead) then mkob(s) nextob=ITEM*60 if obn==1 then ob[1].d=3.6 ob[1].u0=-LARG/2 ob[1].u1=LARG/2 nextob=200 end end
  -- chefes
  if bi<=#BOSS and s>=BOSS[bi].t and not boss then local b=BOSS[bi]
-  boss={u=-.48,d=6,hp=SG.bs[bi],mx=SG.bs[bi],k=b.k,pal=b.pal,big=b.big,st=0,fl=0,c=0} bi=bi+1
+  boss={u=0,d=6,hp=SG.bs[bi],mx=SG.bs[bi],k=b.k,pal=b.pal,big=b.big,st=0,fl=0,c=0} bi=bi+1
   msg={s=b.big and "CHEFE FINAL!" or "CHEFE!",t=130,c=RD} snd(13,b.big and "G-3" or "E-4",66,8,14,2) end
  fire() bullets() bossai(s)
  -- inimigos
  local o={} for _,e in ipairs(en) do
   if not e.dead then e.d=e.d-e.v
-   if e.d<1.6 and e.d>D0 then -- fim da mureta: avancam sobre o esquadrao
-     local du=su-e.u if AB(du)>.05 then e.u=e.u+(du>0 and .0045 or -.0045) end end
+   if e.d<2.2 and e.d>D0 then -- fim da mureta: avancam sobre o esquadrao
+     local du=su-e.u if AB(du)>.05 then e.u=e.u+(du>0 and ATRAI or -ATRAI) end end
    if e.d<=D0 and not e.past then
      if AB(e.u-su)<half+.08 then e.dead=true boom(X(e.u,e.d),Y(e.d)-10,true) lose(1) else e.past=true end end
    if e.d<1.0 and not e.dead then e.dead=true if n>0 then lose(1) end end end
@@ -355,8 +359,8 @@ function update()
 end
 
 function cross(q)
- if su<=.02 then return end
- if q.op=="x" or q.op=="/" then local mid=.52 local mine=(su<mid)==(q.u0<.3) if not mine then return end end
+ if q.op=="x" or q.op=="/" then if (su<0)~=(q.u0<0) then return end
+ elseif su<q.u0-.1 or su>q.u1+.1 then return end
  local x=120+su*100
  if q.k=="c" then boom(x-12,100,true) boom(x+12,104,true) boom(x,96,true) lose(3)
  elseif q.op=="x" then local k=n gain(n) say("x2",x,84,YE) snd(8,"C-5",30,6) flash=6
@@ -480,13 +484,8 @@ function world()
  vbank(0) poke(0x3FF9,shake>0 and R(-2,2) or 0) if not cityok then city() cityok=true end floor_()
  vbank(1) poke(0x3FF8,TR) poke(0x3FF9,shake>0 and R(-1,1) or 0) cls(TR) pal()
  if shake>0 then shake=shake-1 end end
-function rail() -- mureta entre as pistas
- quad(X(.05,6),32,X(.05,1.62),82,X(.05,1.62),90,X(.05,6),34,K) line(X(.05,6),32,X(.05,1.62),82,WH) line(X(.05,6)+1,32,X(.05,1.62)+1,83,LG)
- for i=0,8 do local d=1.62+i*.45-(scroll%.45) if d>=1.62 then line(X(.05,d),Y(d)-8/d,X(.05,d),Y(d),LG) end end
- rect(X(.05,1.62)-1,80,3,10,GY) rect(X(.05,1.62)-1,80,1,10,WH) end
-
 function scene()
- world() rail()
+ world()
  -- junta tudo por distancia: horda ja vem ordenada
  local far={} for _,o in ipairs(ob) do far[#far+1]={o.d,o.k=="c" and dcrate or dgate,o} end
  if boss then far[#far+1]={boss.d,dboss,boss} end
@@ -514,7 +513,7 @@ function foot() -- rodape; o simbolo (c) e desenhado porque a fonte nao tem
  circb(x+3,130,3,LG) line(x+3,129,x+4,129,LG) pix(x+2,130,LG) line(x+3,131,x+4,131,LG)
  print("2026 by GonzagaBrothers",x+9,128,LG,true) end
 function title()
- frame=frame+1 scroll=scroll+VF world() rail()
+ frame=frame+1 scroll=scroll+VF world()
  su=math.sin(frame/70)*.12 if n~=3 or #pos~=3 then n=3 form() end dsquad()
  shade(17,57)
  for i=0,1 do print("HORDA",62-i*2,23-i*2,i==0 and DR or RD,true,4) print("RUBRA",62-i*2,49-i*2,i==0 and UA or WH,true,4) end

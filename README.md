@@ -2,7 +2,7 @@
 
 ![Capa](capa.png)
 
-Jogo de tiro em duas pistas para o [TIC-80](https://github.com/nesbox/TIC-80), com visual inspirado nos jogos de NES. O Esquadrão Azul atravessa cinco frentes tomadas pela Horda Rubra até a fundição onde ela fabrica suas máquinas.
+Jogo de tiro em perspectiva para o [TIC-80](https://github.com/nesbox/TIC-80), com visual inspirado nos jogos de NES. O Esquadrão Azul atravessa cinco frentes tomadas pela Horda Rubra até a fundição onde ela fabrica suas máquinas.
 
 ©2026 by GonzagaBrothers
 
@@ -16,8 +16,9 @@ Arraste o dedo ou o mouse, ou use as setas. O tiro é automático.
 ## Regras
 
 - São 5 fases de 5 minutos, com um chefe por minuto e um chefão no final.
-- A horda vem pela pista da esquerda. Cada inimigo que encosta ou passa tira um soldado.
-- Pela direita vêm portais e caixas. Atirar num portal aumenta o número dele, e quebrar uma caixa dá a arma mostrada.
+- Tudo vem pelo mesmo corredor: horda, portais, caixas e chefes. Cada inimigo que encosta ou passa tira um soldado.
+- Atirar num portal aumenta o número dele, e quebrar uma caixa dá a arma mostrada. Os dois param as balas, e dá para desviar deles.
+- O par x2 e ÷2 fecha o corredor, então é preciso escolher um lado.
 - O esquadrão vai até 20 soldados. O que passar disso vira tiro acelerado, por até 4 segundos.
 - O corredor (fase 2 em diante) é rápido e frágil, e ataca no respiro entre as ondas.
 - O escudeiro (fase 3 em diante) para as balas e protege quem vem atrás. A explosão do foguete passa pelo escudo.
