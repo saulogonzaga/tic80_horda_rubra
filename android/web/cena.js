@@ -67,7 +67,7 @@ export function criaCena(canvas) {
     const c = document.createElement('canvas'); c.width = 320; c.height = 200; const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = T.LinearFilter;
     const m = malha(geo('p' + w, () => new T.PlaneGeometry(w, h)), new T.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false, fog: false, depthWrite: false }), x, y, z, pai); m.rotation.x = -.22; m.renderOrder = 5; let ant;
     m.userData.fim = () => { t.dispose(); m.material.dispose(); };
-    m.userData.txt = (s, cor, borda) => { if (s === ant) return; ant = s; const q = c.getContext('2d'); q.clearRect(0, 0, 320, 200); q.font = 'italic 800 190px HR, sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.lineJoin = 'round'; q.lineWidth = 24; q.strokeStyle = borda; q.strokeText(s, 156, 108, 280); q.fillStyle = cor; q.fillText(s, 156, 108, 280); t.needsUpdate = true; };
+    m.userData.txt = (s, cor, borda) => { if (s === ant) return; ant = s; const q = c.getContext('2d'); q.clearRect(0, 0, 320, 200); q.font = '400 220px HR, sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.lineJoin = 'round'; q.lineWidth = 32; q.strokeStyle = borda; q.strokeText(s, 160, 104, 280); q.fillStyle = cor; q.lineWidth = 7; q.strokeStyle = cor; q.strokeText(s, 160, 104, 280); q.fillText(s, 160, 104, 280); t.needsUpdate = true; };
     return m;
   }
   function criaObj(o) {
@@ -127,9 +127,9 @@ export function criaCena(canvas) {
       // horda
       for (const q of g.en) {
         const x = q.u * BW, z = zd(q.d), nas = Math.min(1, (6.15 - q.d) * 4), tt = q.t < 4 ? q.t : 1, s = ESC * [0, 1, 1.08, 1.2][tt] * Math.max(.05, nas), b = q.d < perto ? hordaP[tt] : hordaL[tt];
-        b.por(x, 0, z, s, Math.PI + (q.p - .5) * .5, 0, 0, passo * .7 + q.p * 6.3, q.fl > 0 ? q.fl * .07 : 0, mv); if (q.d < 4.6) sombra.por(x, .03, z, [.95 * s, 1, .95 * s]);
+        b.por(x, 0, z, s, Math.PI + (q.p - .5) * .5, 0, 0, passo * .9 + q.p * 6.3, q.fl > 0 ? q.fl * .045 : 0, mv); if (q.d < 4.6) sombra.por(x, .03, z, [.95 * s, 1, .95 * s]);
       }
-      corpos = corpos.filter(c => { c.v += dt; c.vy -= 15 * dt; c.x += c.vx * dt; c.y = Math.max(.12, c.y + c.vy * dt); c.z += c.vz * dt; if (c.y <= .13 && c.vy < 0) { c.vy *= -.3; c.vx *= .5; c.vz *= .5; c.vr *= .3; } c.r += c.vr * dt; const s = ESC * (c.v > .5 ? Math.max(0, 1 - (c.v - .5) * 4) : 1); (c.t ? hordaP[c.t] : sq).por(c.x, c.y, c.z, s, c.t ? Math.PI : 0, c.t ? c.r : -c.r, c.q, 1.2, c.v < .07 ? .3 : 0, 1); return s > 0; });
+      corpos = corpos.filter(c => { c.v += dt; c.vy -= 15 * dt; c.x += c.vx * dt; c.y = Math.max(.12, c.y + c.vy * dt); c.z += c.vz * dt; if (c.y <= .13 && c.vy < 0) { c.vy *= -.3; c.vx *= .5; c.vz *= .5; c.vr *= .3; } c.r += c.vr * dt; const s = ESC * (c.v > .5 ? Math.max(0, 1 - (c.v - .5) * 4) : 1); (c.t ? hordaP[c.t] : sq).por(c.x, c.y, c.z, s, c.t ? Math.PI : 0, c.t ? c.r : -c.r, c.q, 1.2, c.v < .07 ? .12 : 0, 1); return s > 0; });
       // tiros
       for (const b of g.bl) { const x = b.u * BW + .13, z = zd(b.d) - .6; if (b.r) { foguete.por(x, 1, z, 1); if (Math.random() < .7) p(x, 1, z + .5, .8, .2, 1, { cresce: -2 }); } else { bala.por(x, .92, z, b.w === 3 ? [1.2, 1.2, .5] : b.w === 2 ? [1, 1, 1] : [1.2, 1.2, .8], -b.s * K * 0); halo.por(x, .9, z, 1); } }
       // portais e caixas

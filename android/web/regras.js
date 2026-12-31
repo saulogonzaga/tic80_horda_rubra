@@ -10,26 +10,26 @@ export const TURBO = .6, TURBOMAX = 4; // segundos de tiro acelerado por soldado
 export const VF = .01;         // velocidade do chão, dos portais e das caixas
 export const D0 = 1.17;        // distância do esquadrão
 export const WPN = [null,
-  { n: 'PISTOLA', per: 22, dmg: 1.0, rng: 2.1, spd: .13 },
-  { n: 'METRALHADORA', per: 8, dmg: .72, rng: 2.1, spd: .16 },
-  { n: 'ESPINGARDA', per: 36, dmg: 1.05, rng: 1.95, spd: .14 },
-  { n: 'FOGUETE', per: 72, dmg: 4.4, rng: 2.1, spd: .085 }];
+  { n: 'PISTOLA', per: 22, dmg: 1.0, rng: 3, spd: .15 },
+  { n: 'METRALHADORA', per: 8, dmg: .72, rng: 3, spd: .18 },
+  { n: 'ESPINGARDA', per: 36, dmg: 1.05, rng: 2.7, spd: .16 },
+  { n: 'FOGUETE', per: 72, dmg: 4.4, rng: 3, spd: .1 }];
 export const LVL = [0, 1, 1.45, 2];
 // fases: off/k = ponto da curva de portais, caixas e tipos de inimigo; r0/r1 = inimigos por segundo no começo e no fim;
 // gap = respiro entre ondas; eh = vida da horda; ve = velocidade; bh = horda durante os chefes; run/sh = corredores e
 // escudeiros por onda; gv = quanto os portais nascem negativos; cx = dureza das caixas; bs = vida dos 5 chefes
 export const STG = [null,
-  { nm: 'Metrópole noturna', off: 0, k: 1, r0: 3, r1: 8.5, gap: 7, eh: .06, ve: .0032, bh: .5, run: 0, sh: 0, gv: .5, cx: 1.2, bs: [260, 480, 756, 984, 1020] },
+  { nm: 'Metrópole noturna', off: 0, k: 1, r0: 3, r1: 8.5, gap: 7, eh: .06, ve: .0055, bh: .5, run: 0, sh: 0, gv: .5, cx: 1.2, bs: [260, 480, 756, 984, 1020] },
   { nm: 'Cidade em ruínas', off: 70, k: .75, r0: 2.6, r1: 11.5, gap: 6, eh: .230, ve: .0083, bh: .5, run: 2, sh: 0, gv: .5, cx: 1.2, bs: [480, 590, 710, 830, 990] },
   { nm: 'Usina química', off: 80, k: .75, r0: 3.4, r1: 12.5, gap: 5, eh: .182, ve: .0085, bh: .5, run: 3, sh: 1, gv: 1, cx: 1.2, bs: [540, 660, 770, 900, 1160] },
   { nm: 'Estação espacial', off: 90, k: .75, r0: 4.2, r1: 13.5, gap: 4, eh: .135, ve: .0087, bh: .5, run: 3, sh: 1, gv: .75, cx: 1.2, bs: [530, 640, 700, 850, 900] },
   { nm: 'Fundição', off: 100, k: .75, r0: 5, r1: 15, gap: 4, eh: .129, ve: .0087, bh: .5, run: 4, sh: 2, gv: .75, cx: 1.2, bs: [520, 600, 660, 770, 910] }];
 const BANDA0 = .7, BANDA1 = 1.8, CHEIA = 320; // largura do bloco da horda no começo e no fim, e o segundo em que chega ao fim
 const CABE = 360; // limite de inimigos na tela, para o celular aguentar
-const INICIO = 60; // inimigos que já estão ao fundo quando a fase começa
-const PISO = .2; // vida mínima de um inimigo
-const FORCA = 2.3; // multiplica o dano de todas as armas
-const ITEM = 12, DURO = .35, MULT = 2, RALO = .85, ONDA = 8;
+const INICIO = 50; // inimigos que já estão ao fundo quando a fase começa
+const PISO = .5; // vida mínima de um inimigo
+const FORCA = 1.5; // multiplica o dano de todas as armas
+const ITEM = 12, DURO = .35, MULT = 3.7, RALO = .85, ONDA = 8;
 export const LARG = .62;       // largura de portais e caixas
 export const BOSS = [{ t: 60, k: 'A' }, { t: 120, k: 'B' }, { t: 180, k: 'A', pal: 1 }, { t: 240, k: 'B', pal: 2 }, { t: 300, k: 'C', big: true }];
 const THP = [0, 1, 3, 7, 1, 34]; // vida: comum, médio, forte, corredor, escudeiro
@@ -43,7 +43,7 @@ export class Jogo {
   nova(fase, n = 1, w = 1, lv = 1, kills = 0) {
     Object.assign(this, { stage: fase, SG: STG[fase], frame: 0, su: 0, hc: 0, hv: .004, n, w, lv, acc: 0, who: 0, kills, lost: 0,
       en: [], ob: [], bl: [], boss: null, bi: 0, nextob: 1, obn: 0, spawnacc: 0, turbo: 0, lastc: null, runu: 0, modo: 'jogo', eixo: 0, id: 0 });
-    this.form(); for (let i = 0; i < INICIO; i++) this.row(1, 3.8 + 2.2 * i / INICIO, 0);
+    this.form(); for (let i = 0; i < INICIO; i++) this.row(1, 4.5 + 1.5 * i / INICIO, 0);
   }
   form() { // posições do esquadrão: x em u, r = fileira (0 = a de trás, como no TIC-80)
     const m = MN(this.n, MAXVIS), c = m <= 2 ? m : m <= 6 ? 3 : m <= 12 ? 4 : 5, w = c === 5 ? .12 : .14;

@@ -38,7 +38,7 @@ function painel() {
 }
 
 // ----- telas -----
-function mostra(s) { estado = s; for (const e of document.querySelectorAll('.painel')) e.hidden = e.id !== 'p-' + s; $('hud').hidden = s === 'titulo' || s === 'historia'; $('pausa').hidden = s !== 'jogo'; trava = performance.now() + 450; }
+function mostra(s) { estado = s; $('msg').classList.remove('vai'); $('dica').classList.add('sai'); for (const e of document.querySelectorAll('.painel')) e.hidden = e.id !== 'p-' + s; $('hud').hidden = s === 'titulo' || s === 'historia'; $('pausa').hidden = s !== 'jogo'; trava = performance.now() + 450; }
 function vitrine() { // tela inicial: a horda marcha ao fundo
   g.nova(1); c3.limpa(); g.n = 3; g.form(); g.modo = 'vitrine'; for (let i = 0; i < 150; i++) { const d = 2.7 + Math.random() * 3.2; g.novo(-.93 + Math.random() * 1.86, d, Math.random() < .12 ? 2 : 1, 0, 0); }
   $('rec').textContent = recorde ? 'Recorde: ' + recorde + ' inimigos' : ''; mostra('titulo');
@@ -50,7 +50,7 @@ function acaba(n) {
   $('fx').textContent = v ? `Soldados que seguem: ${g.metade()}. A próxima frente, ${STG[2].nm}, ainda está em construção.` : s < STAGE ? `Resistiu ${mmss(s)}. Faltavam ${mmss(STAGE - s)}.` : 'A Horda Rubra venceu no chefe final.';
   $('fk').textContent = g.kills; $('fr').textContent = recorde; mostra('fim');
 }
-function pausa(v) { if (estado !== 'jogo' || pausado === v) return; pausado = v; $('p-pausa').hidden = !v; $('pausa').hidden = v; if (v) som.pausa(); else som.liga(); }
+function pausa(v) { if (estado !== 'jogo' || pausado === v) return; pausado = v; $('p-pausa').hidden = !v; $('msg').classList.remove('vai'); $('pausa').hidden = v; if (v) som.pausa(); else som.liga(); }
 function botaoSom() { $('bsom').textContent = som.mudo ? 'Ligar o som' : 'Desligar o som'; } botaoSom();
 $('bsom').onclick = e => { e.stopPropagation(); som.mudo = !som.mudo; guarda.por('mudo', som.mudo); botaoSom(); };
 $('pausa').onclick = e => { e.stopPropagation(); pausa(true); }; $('bcont').onclick = () => pausa(false); $('bsai').onclick = () => { pausado = false; $('p-pausa').hidden = true; som.liga(); vitrine(); };
@@ -82,4 +82,4 @@ function quadro(t) {
 function anda() { if (g.modo === 'jogo') { if (teste?.robo) teste.robo(g); g.eixo = eixo(); g.passo(); som.marcha(g); painel(); } else if (g.modo !== 'fim') g.scroll += VF; else if (estado === 'fim' || estado === 'jogo') g.scroll += 0; som.ambiente(); }
 vitrine();
 if (location.hash === '#teste') window.hr = teste = { g, c3, comeca, anda, som, pausa, desenha: (dt, t) => c3.desenha(g, dt, t) };
-document.fonts.load('italic 800 40px HR').finally(() => { document.body.classList.add('pronto'); requestAnimationFrame(quadro); });
+document.fonts.load('40px HR').finally(() => { document.body.classList.add('pronto'); requestAnimationFrame(quadro); });

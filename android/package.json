@@ -7,7 +7,7 @@
     "simular": "node testes/simular.mjs"
   },
   "dependencies": {
-    "@fontsource/barlow-condensed": "^6.0.2",
+    "@fontsource/geo": "^6.0.0",
     "esbuild": "^0.28.2",
     "three": "^0.180.0"
   }
