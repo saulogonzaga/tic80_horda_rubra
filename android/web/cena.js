@@ -27,12 +27,12 @@ export function criaCena(canvas) {
   cena.add(new T.HemisphereLight(0x9a90ff, 0x4a2058, 2.0)); const sol = new T.DirectionalLight(0xe6dcff, 2.7); sol.position.set(5, 12, 15); cena.add(sol); const contra = new T.DirectionalLight(0xff6a48, 1.5); contra.position.set(-8, 7, -18); cena.add(contra);
   const cid = cidade(cena), mi = material(true), mb = material(false), mg = material(false);
   const sq = new Bando(cena, soldado(), mi, 24), hordaP = [], hordaL = [], armas = [];
-  for (let t = 1; t < 4; t++) { hordaP[t] = new Bando(cena, inimigo(t, true), mi, 200); hordaL[t] = new Bando(cena, inimigo(t, false), mi, 300); }
+  for (let t = 1; t < 4; t++) { hordaP[t] = new Bando(cena, inimigo(t, true), mi, 420); hordaL[t] = new Bando(cena, inimigo(t, false), mi, 420); }
   for (let w = 1; w < 5; w++) armas[w] = new Bando(cena, arma(w), mi, 24);
   const geoArma = [null, 1, 2, 3, 4].map(w => w && arma(w));
   // sombra redonda no chão
   const ms = new T.MeshBasicMaterial({ map: luz([0, 'rgba(4,0,20,.85)'], [.45, 'rgba(4,0,20,.55)'], [1, 'rgba(4,0,20,0)']), transparent: true, depthWrite: false });
-  const sombra = new Bando(cena, new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), ms, 340, false); sombra.m.renderOrder = 1;
+  const sombra = new Bando(cena, new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), ms, 460, false); sombra.m.renderOrder = 1;
   // tiros e faíscas
   const bala = new Bando(cena, new T.BoxGeometry(.075, .075, .95), new T.MeshBasicMaterial({ color: 0xffe08a, toneMapped: false, fog: false }), 260, false);
   const halo = new Bando(cena, new T.PlaneGeometry(.5, 1.9).rotateX(-Math.PI / 2), add(luz([0, 'rgba(255,170,50,.75)'], [.5, 'rgba(255,110,20,.25)'], [1, 'rgba(0,0,0,0)'])), 260, false); halo.m.renderOrder = 4;
@@ -90,11 +90,12 @@ export function criaCena(canvas) {
   function poeChefe(b) { if (ch) { cena.remove(ch.g); ch.g.traverse(o => o.geometry && o.geometry.dispose()); ch = null; } chK = ''; if (b) { ch = chefe(b.k, b.pal, mb); ch.s = b.big ? 1.7 : 1.22; cena.add(ch.g); chK = b; } }
 
   // ----- tamanho da tela -----
+  let perto = 2.9; // até onde os inimigos têm todos os detalhes
   let qual = Math.min(window.devicePixelRatio || 1, 2), dim = [1, 1], camZ = 18.6;
   function tamanho(w, h) { dim = [w, h]; r.setPixelRatio(qual); r.setSize(w, h, false); cam.aspect = w / h; cam.fov = 2 * Math.atan(.27 / cam.aspect) * 180 / Math.PI; cam.updateProjectionMatrix(); }
   const pt = new T.Vector3();
   const api = {
-    r, cam, cena, tamanho, qualidade(q) { qual = q; tamanho(...dim); }, get qual() { return qual; },
+    r, cam, cena, tamanho, qualidade(q) { qual = q; tamanho(...dim); }, get qual() { return qual; }, simplifica() { perto = 1.7; },
     tela(u, d, y = 1.6) { pt.set(u * BW, y, zd(d)).project(cam); return [(pt.x * .5 + .5) * 100, (.5 - pt.y * .5) * 100]; },
     limpa() { part = []; cacos = []; corpos = []; sold = []; for (const [k, i] of obj) tiraObj(k, i); poeChefe(null); treme = 0; tOnda = 1; },
     ev(n, d, g) {
@@ -125,8 +126,8 @@ export function criaCena(canvas) {
       });
       // horda
       for (const q of g.en) {
-        const x = q.u * BW, z = zd(q.d), nas = Math.min(1, (6.15 - q.d) * 4), tt = q.t < 4 ? q.t : 1, s = ESC * [0, 1, 1.08, 1.2][tt] * Math.max(.05, nas), b = q.d < 2.9 ? hordaP[tt] : hordaL[tt];
-        b.por(x, 0, z, s, Math.PI + (q.p - .5) * .5, 0, 0, passo * .95 + q.p * 6.3, q.fl > 0 ? q.fl * .07 : 0, mv); if (q.d < 4.6) sombra.por(x, .03, z, [.95 * s, 1, .95 * s]);
+        const x = q.u * BW, z = zd(q.d), nas = Math.min(1, (6.15 - q.d) * 4), tt = q.t < 4 ? q.t : 1, s = ESC * [0, 1, 1.08, 1.2][tt] * Math.max(.05, nas), b = q.d < perto ? hordaP[tt] : hordaL[tt];
+        b.por(x, 0, z, s, Math.PI + (q.p - .5) * .5, 0, 0, passo * .7 + q.p * 6.3, q.fl > 0 ? q.fl * .07 : 0, mv); if (q.d < 4.6) sombra.por(x, .03, z, [.95 * s, 1, .95 * s]);
       }
       corpos = corpos.filter(c => { c.v += dt; c.vy -= 15 * dt; c.x += c.vx * dt; c.y = Math.max(.12, c.y + c.vy * dt); c.z += c.vz * dt; if (c.y <= .13 && c.vy < 0) { c.vy *= -.3; c.vx *= .5; c.vz *= .5; c.vr *= .3; } c.r += c.vr * dt; const s = ESC * (c.v > .5 ? Math.max(0, 1 - (c.v - .5) * 4) : 1); (c.t ? hordaP[c.t] : sq).por(c.x, c.y, c.z, s, c.t ? Math.PI : 0, c.t ? c.r : -c.r, c.q, 1.2, c.v < .07 ? .3 : 0, 1); return s > 0; });
       // tiros

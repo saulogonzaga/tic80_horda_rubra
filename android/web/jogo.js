@@ -76,7 +76,7 @@ let ant = performance.now(), sobra = 0, soma = 0, q = 0, lentos = 0;
 function quadro(t) {
   requestAnimationFrame(quadro); if (teste?.manual) return; let dt = Math.min(.1, (t - ant) / 1000); ant = t; if (document.hidden || pausado) return;
   // celular mais lento: baixa a resolução aos poucos até ficar fluido
-  if (dt < .1) { soma += dt; if (++q >= 60) { const m = soma / q; lentos = m > .0215 ? lentos + 1 : 0; if (lentos >= 2 && c3.qual > .8) { c3.qualidade(Math.max(.8, c3.qual * .84)); lentos = 0; } soma = q = 0; } }
+  if (dt < .1) { soma += dt; if (++q >= 60) { const m = soma / q; lentos = m > .0215 ? lentos + 1 : 0; if (lentos >= 2) c3.simplifica(); if (lentos >= 2 && c3.qual > .8) { c3.qualidade(Math.max(.8, c3.qual * .84)); lentos = 0; } soma = q = 0; } }
   sobra = Math.min(sobra + dt, .1); let n = 0; while (sobra >= PASSO - 1e-4) { sobra -= PASSO; n++; anda(); } if (n) c3.desenha(g, n * PASSO, t / 1000);
 }
 function anda() { if (g.modo === 'jogo') { if (teste?.robo) teste.robo(g); g.eixo = eixo(); g.passo(); som.marcha(g); painel(); } else if (g.modo !== 'fim') g.scroll += VF; else if (estado === 'fim' || estado === 'jogo') g.scroll += 0; som.ambiente(); }
