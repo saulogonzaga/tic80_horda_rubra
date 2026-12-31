@@ -48,8 +48,8 @@ export function criaCena(canvas) {
   let part = [], cacos = [], corpos = [], tOnda = 1, treme = 0, sold = [], passo = 0, gCor = [new T.Color(1, .95, .8), new T.Color(1, .62, .16), new T.Color(1, .28, .06), new T.Color(.45, .75, 1), new T.Color(.75, .4, 1)];
   const p = (x, y, z, s, vida, cor, o = {}) => part.length < 420 && part.push({ x, y, z, s, vida, t: 0, cor, vx: 0, vy: 0, vz: 0, g: 0, cresce: 0, ...o });
   function explode(x, y, z, k, cor = 1) {
-    p(x, y, z + .3, 3.4 * k, .16, cor); p(x, y, z + .3, 1.1 * k, .14, 0, { cresce: 3 });
-    for (let i = 0; i < 5 * k + 2; i++) { const a = rnd(0, 6.3), v = rnd(1, 3.4) * k; p(x + rnd(-.2, .2), y, z, rnd(.7, 1.3) * k, rnd(.22, .42), i % 2 ? 1 : 2, { vx: Math.cos(a) * v, vy: rnd(.6, 3) * k, vz: Math.sin(a) * v, cresce: -1 }); }
+    p(x, y, z + .3, 5.2 * k, .2, cor); p(x, y, z + .3, 1.7 * k, .15, 0, { cresce: 3 });
+    for (let i = 0; i < 5 * k + 2; i++) { const a = rnd(0, 6.3), v = rnd(1, 3.4) * k; p(x + rnd(-.2, .2), y, z, rnd(1.5, 2.5) * k, rnd(.26, .5), i % 2 ? 1 : 2, { vx: Math.cos(a) * v, vy: rnd(.6, 3) * k, vz: Math.sin(a) * v, cresce: -1 }); }
     for (let i = 0; i < 6 * k; i++) faisca(x, y, z, 1.4 * k, cor === 1 ? 1 : cor);
   }
   function faisca(x, y, z, k, cor) { const a = rnd(0, 6.3), v = rnd(2, 5) * k; p(x, y, z, rnd(.16, .3), rnd(.25, .5), cor, { vx: Math.cos(a) * v, vy: rnd(1.5, 5) * k, vz: Math.sin(a) * v, g: 13 }); }
@@ -102,7 +102,7 @@ export function criaCena(canvas) {
       else if (n === 'morre') { const x = d.u * BW, z = zd(d.d); corpo(d.t < 4 ? d.t : 1, x, z); p(x, .8, z + .2, 1.3, .14, 1); if (d.d < 4) for (let i = 0; i < 3; i++) faisca(x, .9, z, .8, [1, 2, 1][i]); if (Math.random() < .4) explode(x, .7, z, .42); }
       else if (n === 'toca' || n === 'passa') explode(d.u * BW, .7, zd(d.d), .7);
       else if (n === 'explode') { explode(d.u * BW, .7, zd(d.d), d.k); treme = Math.max(treme, .25); }
-      else if (n === 'acerta') { const x = d.u * BW, z = zd(d.d) + (d.k === 'b' ? .7 : 1); p(x, rnd(.8, d.k === 'b' ? 2.4 : 1.3), z, .9, .08, 1); faisca(x, 1.1, z, .7, 1); }
+      else if (n === 'acerta') { const x = d.u * BW, z = zd(d.d) + (d.k === 'b' ? 1.7 : 1); p(x, rnd(.8, d.k === 'b' ? 2.4 : 1.3), z, .9, .08, 1); faisca(x, 1.1, z, .7, 1); }
       else if (n === 'arma') { const x = (d.u0 + d.u1) / 2 * BW, z = zd(d.d); quebra(x, 1, z, 22, [0x8d97ad, 0x4d556c, 0xffbe45], 1.5); explode(x, 1, z, 1.2); }
       else if (n === 'sobe') { const x = (d.u0 + d.u1) / 2 * BW; p(x, 1.3, zd(d.d) + .3, 3, .16, 3); }
       else if (n === 'portal') { const c = d.k > 0 ? 3 : 2; for (let i = 0; i < 16; i++) faisca(g.su * BW + rnd(-1, 1), .4, Z0 + rnd(0, 2), .9, c); if (d.k > 0) p(g.su * BW, 1, Z0 + 1, 5, .3, 3); }
@@ -126,9 +126,9 @@ export function criaCena(canvas) {
       // horda
       for (const q of g.en) {
         const x = q.u * BW, z = zd(q.d), nas = Math.min(1, (6.15 - q.d) * 4), tt = q.t < 4 ? q.t : 1, s = ESC * [0, 1, 1.08, 1.2][tt] * Math.max(.05, nas), b = q.d < 2.9 ? hordaP[tt] : hordaL[tt];
-        b.por(x, 0, z, s, Math.PI + (q.p - .5) * .5, 0, 0, passo * .95 + q.p * 6.3, q.fl > 0 ? q.fl * .16 : 0, mv); if (q.d < 4.6) sombra.por(x, .03, z, [.95 * s, 1, .95 * s]);
+        b.por(x, 0, z, s, Math.PI + (q.p - .5) * .5, 0, 0, passo * .95 + q.p * 6.3, q.fl > 0 ? q.fl * .07 : 0, mv); if (q.d < 4.6) sombra.por(x, .03, z, [.95 * s, 1, .95 * s]);
       }
-      corpos = corpos.filter(c => { c.v += dt; c.vy -= 15 * dt; c.x += c.vx * dt; c.y = Math.max(.12, c.y + c.vy * dt); c.z += c.vz * dt; if (c.y <= .13 && c.vy < 0) { c.vy *= -.3; c.vx *= .5; c.vz *= .5; c.vr *= .3; } c.r += c.vr * dt; const s = ESC * (c.v > .5 ? Math.max(0, 1 - (c.v - .5) * 4) : 1); (c.t ? hordaP[c.t] : sq).por(c.x, c.y, c.z, s, c.t ? Math.PI : 0, c.t ? c.r : -c.r, c.q, 1.2, c.v < .07 ? .6 : 0, 1); return s > 0; });
+      corpos = corpos.filter(c => { c.v += dt; c.vy -= 15 * dt; c.x += c.vx * dt; c.y = Math.max(.12, c.y + c.vy * dt); c.z += c.vz * dt; if (c.y <= .13 && c.vy < 0) { c.vy *= -.3; c.vx *= .5; c.vz *= .5; c.vr *= .3; } c.r += c.vr * dt; const s = ESC * (c.v > .5 ? Math.max(0, 1 - (c.v - .5) * 4) : 1); (c.t ? hordaP[c.t] : sq).por(c.x, c.y, c.z, s, c.t ? Math.PI : 0, c.t ? c.r : -c.r, c.q, 1.2, c.v < .07 ? .3 : 0, 1); return s > 0; });
       // tiros
       for (const b of g.bl) { const x = b.u * BW + .13, z = zd(b.d) - .6; if (b.r) { foguete.por(x, 1, z, 1); if (Math.random() < .7) p(x, 1, z + .5, .8, .2, 1, { cresce: -2 }); } else { bala.por(x, .92, z, b.w === 3 ? [1.2, 1.2, .5] : b.w === 2 ? [1, 1, 1] : [1.2, 1.2, .8], -b.s * K * 0); halo.por(x, .9, z, 1); } }
       // portais e caixas
@@ -142,7 +142,7 @@ export function criaCena(canvas) {
       if (g.boss !== (chK || null)) poeChefe(g.boss);
       zona.visible = false;
       if (ch) {
-        const b = g.boss, f = b.c / 10 * Math.PI / 2, s = ch.s, golpe = b.st > 0 ? (52 - b.st) / 52 : 0, anda = golpe ? 0 : mv; mb.userData.u.clarao.value = b.fl > 0 ? .22 : 0;
+        const b = g.boss, f = b.c / 10 * Math.PI / 2, s = ch.s, golpe = b.st > 0 ? (52 - b.st) / 52 : 0, anda = golpe ? 0 : mv; mb.userData.u.clarao.value = b.fl > 0 ? .05 : 0;
         ch.g.position.set(b.u * BW, 0, zd(b.d)); ch.g.scale.setScalar(s * Math.min(1, Math.max(.05, (6.1 - b.d) * 3))); ch.P[0].rotation.x = Math.sin(f) * .55 * anda; ch.P[1].rotation.x = -ch.P[0].rotation.x; ch.tronco.position.y = Math.abs(Math.cos(f)) * .1 * anda; ch.tronco.rotation.z = Math.sin(f) * .05 * anda; ch.tronco.rotation.x = 0;
         ch.B[0].rotation.x = -Math.sin(f) * .3 * anda; ch.B[1].rotation.x = Math.sin(f) * .3 * anda;
         if (golpe) { const h = golpe < .82 ? Math.sin(golpe / .82 * Math.PI / 2) : Math.cos((golpe - .82) / .18 * Math.PI / 2) * 1.6 - .6; ch.B[1].rotation.x = h * 2.4; ch.B[0].rotation.x = b.k === 'B' ? 0 : h * 2.1; ch.tronco.rotation.x = h * .22; ch.tronco.position.y = Math.max(0, h) * .25;
@@ -151,7 +151,7 @@ export function criaCena(canvas) {
         sombra.por(ch.g.position.x, .035, ch.g.position.z, [3.4 * s, 1, 3 * s]);
       }
       // partículas
-      let i = 0; part = part.filter(q => { q.t += dt; if (q.t >= q.vida) return false; q.vy -= q.g * dt; q.x += q.vx * dt; q.y = Math.max(.05, q.y + q.vy * dt); q.z += q.vz * dt; const k = 1 - q.t / q.vida, s = Math.max(.01, q.s * (1 + q.cresce * q.t)); M4.compose(V.set(q.x, q.y, q.z), cam.quaternion, S.set(s, s, s)); fogo.setMatrixAt(i, M4); fogo.setColorAt(i++, C.copy(gCor[q.cor]).multiplyScalar(k * .85)); return true; });
+      let i = 0; part = part.filter(q => { q.t += dt; if (q.t >= q.vida) return false; q.vy -= q.g * dt; q.x += q.vx * dt; q.y = Math.max(.05, q.y + q.vy * dt); q.z += q.vz * dt; const k = 1 - q.t / q.vida, s = Math.max(.01, q.s * (1 + q.cresce * q.t)); M4.compose(V.set(q.x, q.y, q.z), cam.quaternion, S.set(s, s, s)); fogo.setMatrixAt(i, M4); fogo.setColorAt(i++, C.copy(gCor[q.cor]).multiplyScalar(k * (q.cor ? 1.05 : .8))); return true; });
       fogo.count = i; fogo.instanceMatrix.needsUpdate = true; fogo.instanceColor.needsUpdate = true;
       cacos = cacos.filter(q => { q.t += dt; q.vy -= 16 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; if (q.y < .1) { q.y = .1; q.vy *= -.4; q.vx *= .7; q.vz *= .7; } caco.m.setColorAt(caco.n, C.set(q.cor)); caco.por(q.x, q.y, q.z, q.s * Math.min(1, (1.3 - q.t) * 3), q.r + q.t * 6, q.r + q.t * 8); return q.t < 1.25; }); caco.m.instanceColor.needsUpdate = true;
       if (tOnda < 1) { tOnda += dt * 2.2; onda.visible = tOnda < 1; const s = 1 + tOnda * 6; onda.scale.set(s, 1, s); onda.material.opacity = Math.max(0, 1 - tOnda); }

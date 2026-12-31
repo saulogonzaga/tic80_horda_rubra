@@ -57,7 +57,7 @@ export function soldado() {
   return junta(l);
 }
 // ----- Horda Rubra: 1 comum, 2 médio, 3 forte; perto = mais detalhe -----
-const TIPO = [null, { a: 0xf0281f, b: 0x8c1020, h: 0xff3a22, v: 0x3a0a14 }, { a: 0xe0221f, b: 0x55199a, h: 0xb04cff, v: 0x5a1fa8 }, { a: 0xd61f1f, b: 0x3a4152, h: 0xcfd7e6, v: 0x7d8699 }];
+const TIPO = [null, { a: 0xf0281f, b: 0x8c1020, h: 0xff3a22, v: 0x3a0a14 }, { a: 0xe0221f, b: 0x7a1030, h: 0xb04cff, v: 0x4a1480 }, { a: 0xd61f1f, b: 0x3a4152, h: 0xcfd7e6, v: 0x7d8699 }];
 export function inimigo(t, perto) {
   const c = TIPO[t], q = perto ? 1 : 0, l = [];
   for (const [e, p] of [[-1, 1], [1, 2]]) {
