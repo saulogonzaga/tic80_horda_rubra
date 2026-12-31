@@ -1,6 +1,6 @@
 # Horda Rubra para Android
 
-Versão em 3D do Horda Rubra, em pé, para celular. Por enquanto tem a fase 1, com as mesmas regras e a mesma dificuldade do jogo do TIC-80.
+Versão em 3D do Horda Rubra, em pé, para celular. Por enquanto tem a fase 1, com as regras do jogo do TIC-80. A horda anda reto e chega em blocos que trocam de lado, então quem fica parado perde.
 
 O jogo é feito com [three.js](https://threejs.org) (licença MIT) e roda dentro de um aplicativo Android sem acesso à internet. O mesmo arquivo, `dist/index.html`, também abre no navegador.
 
@@ -19,6 +19,7 @@ O jogo é feito com [three.js](https://threejs.org) (licença MIT) e roda dentro
 npm ci
 npm run build              # dist/index.html
 npm run simular            # mede a dificuldade
+node testes/parado.mjs     # quanto resiste quem fica parado
 gradle assembleRelease     # APK (precisa do Android SDK)
 ```
 

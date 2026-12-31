@@ -121,7 +121,7 @@ export function criaCena(canvas) {
       sold.forEach((s, i) => {
         const a = g.pos[i], tx = (g.su + a.x * JUNTO) * BW, tz = Z0 + .1 + (g.rows - 1 - a.r) * .92; s.dx = tx - s.x; s.x += s.dx * Math.min(1, yk * 2.6); s.z += (tz - s.z) * yk; s.k = Math.min(1, s.k + dt * 5); s.coice = Math.max(0, s.coice - dt * 11);
         const e = ESC * (s.k < 1 ? s.k * (1.6 - .6 * s.k) : 1), z = s.z + s.coice * .09, ry = Math.max(-.35, Math.min(.35, -s.dx * .5)), f = passo + s.f, y = Math.abs(Math.cos(f)) * .07 * mv * e;
-        sq.por(s.x, 0, z, e, ry, 0, 0, f, cor ? .05 + .05 * Math.sin(t * 24) : 0, mv); ar.por(s.x + .17 * e, y + (g.w === 4 ? 1.16 : 1.05) * e, z - .5 * e, e * 1.12, ry, s.coice * .16, 0, 0, 0, 0); sombra.por(s.x, .03, z, [.95, 1, .95]);
+        sq.por(s.x, 0, z, e, ry, 0, 0, f, cor ? .02 + .02 * Math.sin(t * 24) : 0, mv); ar.por(s.x + .17 * e, y + (g.w === 4 ? 1.16 : 1.05) * e, z - .5 * e, e * 1.12, ry, s.coice * .16, 0, 0, 0, 0); sombra.por(s.x, .03, z, [.95, 1, .95]);
       });
       // horda
       for (const q of g.en) {

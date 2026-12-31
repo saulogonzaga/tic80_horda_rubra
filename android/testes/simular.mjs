@@ -3,7 +3,7 @@ import { Jogo } from '../web/regras.js';
 import { robo } from './robo.js';
 const N = +process.argv[2] || 40, fase = +process.argv[3] || 1;
 const semente = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-for (const [nome, o] of [['hábil', {}], ['cuidadoso', { react: 10, noise: .06, FK: .55 }], ['distraído', { react: 30, noise: .25, FK: .55 }], ['parado', { parado: 0 }]]) {
+for (const [nome, o] of [['hábil', {}], ['cuidadoso', { react: 10, noise: .06, FK: .55 }], ['distraído', { react: 30, noise: .25, FK: .55 }], ['parado no meio', { parado: 0 }], ['parado à direita', { parado: .4 }]]) {
   let v = 0, T = [], pico = 0;
   for (let i = 1; i <= N; i++) {
     const g = new Jogo(undefined, semente(i * 977)); g.nova(fase, fase > 1 ? 10 : 1, fase > 1 ? 2 : 1, fase > 1 ? 2 : 1);

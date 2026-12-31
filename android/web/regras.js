@@ -1,4 +1,5 @@
-// Regras do jogo, sem nada de desenho. São as mesmas de fonte/game.lua (TIC-80):
+// Regras do jogo, sem nada de desenho. Nasceram de fonte/game.lua (TIC-80). A horda anda reto e nunca persegue o
+// esquadrão, então quem fica parado perde. Só os números da fase 1 estão acertados para isso; faltam os das fases 2 a 5.
 // u = posição de lado a lado no corredor (-1 a 1), d = distância (6 = fundo, D0 = esquadrão).
 // passo() anda 1/60 de segundo; o que acontece vira evento em g.ev(nome, dados).
 
@@ -18,12 +19,14 @@ export const LVL = [0, 1, 1.45, 2];
 // gap = respiro entre ondas; eh = vida da horda; ve = velocidade; bh = horda durante os chefes; run/sh = corredores e
 // escudeiros por onda; gv = quanto os portais nascem negativos; cx = dureza das caixas; bs = vida dos 5 chefes
 export const STG = [null,
-  { nm: 'Metrópole noturna', off: 0, k: 1, r0: 1.6, r1: 10.5, gap: 7, eh: .229, ve: .0085, bh: .5, run: 0, sh: 0, gv: .5, cx: 1.2, bs: [280, 440, 630, 820, 850] },
+  { nm: 'Metrópole noturna', off: 0, k: 1, r0: .5, r1: 9, gap: 7, eh: .15, ve: .0056, bh: .5, run: 0, sh: 0, gv: .5, cx: 1.2, bs: [336, 528, 756, 984, 1020] },
   { nm: 'Cidade em ruínas', off: 70, k: .75, r0: 2.6, r1: 11.5, gap: 6, eh: .230, ve: .0083, bh: .5, run: 2, sh: 0, gv: .5, cx: 1.2, bs: [480, 590, 710, 830, 990] },
   { nm: 'Usina química', off: 80, k: .75, r0: 3.4, r1: 12.5, gap: 5, eh: .182, ve: .0085, bh: .5, run: 3, sh: 1, gv: 1, cx: 1.2, bs: [540, 660, 770, 900, 1160] },
   { nm: 'Estação espacial', off: 90, k: .75, r0: 4.2, r1: 13.5, gap: 4, eh: .135, ve: .0087, bh: .5, run: 3, sh: 1, gv: .75, cx: 1.2, bs: [530, 640, 700, 850, 900] },
   { nm: 'Fundição', off: 100, k: .75, r0: 5, r1: 15, gap: 4, eh: .129, ve: .0087, bh: .5, run: 4, sh: 2, gv: .75, cx: 1.2, bs: [520, 600, 660, 770, 910] }];
-const BANDA = 1.8, ITEM = 12, ATRAI = .006, DURO = .35, MULT = 2.6, RALO = .45, ONDA = 8;
+const BANDA0 = .5, BANDA1 = 1.8, CHEIA = 320; // largura do bloco da horda no começo e no fim, e o segundo em que chega ao fim
+const FORCA = 1.6; // multiplica o dano de todas as armas
+const ITEM = 12, DURO = .35, MULT = 1.5, RALO = .45, ONDA = 8;
 export const LARG = .62;       // largura de portais e caixas
 export const BOSS = [{ t: 60, k: 'A' }, { t: 120, k: 'B' }, { t: 180, k: 'A', pal: 1 }, { t: 240, k: 'B', pal: 2 }, { t: 300, k: 'C', big: true }];
 const THP = [0, 1, 3, 7, 1, 34]; // vida: comum, médio, forte, corredor, escudeiro
@@ -64,6 +67,7 @@ export class Jogo {
     return b * (s % (ONDA + G.gap) < ONDA ? 1.5 : RALO) * (this.boss ? G.bh : 1);
   }
   novo(u, d, t, s, v) { this.en.push({ id: this.id++, u: clamp(u, -.93, .93), d, hp: t === 4 ? 1 : this.vida(t, s), t, v, p: this.R(), fl: 0 }); }
+  banda(s) { return BANDA0 + (BANDA1 - BANDA0) * MN(1, this.se(s) / CHEIA); }
   put(t, u, d, s, v) { if (this.en.length < 290) this.novo(u, d, t, s, v); }
   special(s) { // corredores no respiro, escudeiros abrindo a onda
     const G = this.SG, L = (ONDA + G.gap) * 60, c = this.frame % L; if (s < 20) return;
@@ -79,7 +83,7 @@ export class Jogo {
   }
   row(k, d, s) {
     for (let i = 1; i <= k; i++) if (this.en.length < 260)
-      this.novo(this.hc + BANDA * ((i - .5 + this.R() * .8 - .4) / k - .5), d + this.R() * .25, this.tier(this.se(s)), s, this.SG.ve * (.94 + this.R() * .12));
+      this.novo(this.hc + this.banda(s) * ((i - .5 + this.R() * .8 - .4) / k - .5), d + this.R() * .25, this.tier(this.se(s)), s, this.SG.ve * (.94 + this.R() * .12));
   }
   mkob(s0) {
     const s = this.se(s0), R = this.R; let c; do c = this.ri(-1, 1) * .6; while (c === this.lastc); this.lastc = c;
@@ -97,7 +101,7 @@ export class Jogo {
     }
   }
   fire() {
-    const W = WPN[this.w], m = MN(this.n, MAXVIS), sh = MN(m, 10), dmg = W.dmg * m / sh * LVL[this.lv];
+    const W = WPN[this.w], m = MN(this.n, MAXVIS), sh = MN(m, 10), dmg = FORCA * W.dmg * m / sh * LVL[this.lv];
     if (this.turbo > 0) this.turbo--;
     this.acc += sh / W.per * (this.turbo > 0 ? 2 : 1);
     while (this.acc >= 1) {
@@ -159,8 +163,9 @@ export class Jogo {
     const G = this.SG, s = ++this.frame / 60, R = this.R;
     this.su += this.eixo * .024;
     const lim = MX(.35, 1 - this.half); this.su = clamp(this.su, -lim, lim); this.scroll += VF;
-    this.hc += this.hv; const lm = MX(.05, .95 - BANDA / 2);
+    this.hc += this.hv; const lm = MX(.05, .95 - this.banda(s) / 2);
     if (AB(this.hc) > lm) { this.hv = -this.hv; this.hc = this.hc > 0 ? lm : -lm; }
+    if (this.frame % ((ONDA + G.gap) * 60) === 0) this.hc = (this.hc > 0 ? -1 : 1) * lm * (.5 + R() * .5); // cada onda entra pelo outro lado
     if (this.frame % 240 === 0) this.hv = (R() < .5 ? -1 : 1) * (.001 + R() * .004);
     const acabou = this.bi >= BOSS.length;
     if (!(this.boss && this.boss.dead) && !(acabou && !this.boss)) {
@@ -178,7 +183,6 @@ export class Jogo {
     this.fire(); this.bullets(); this.bossai(s);
     for (const e of this.en) {
       if (e.fl > 0) e.fl--; if (e.dead) continue; e.d -= e.v;
-      if (e.d < 2.6 && e.d > D0) { const du = this.su - e.u; if (AB(du) > .05) e.u += du > 0 ? ATRAI : -ATRAI; } // avançam sobre o esquadrão
       if (e.d <= D0 && !e.past) { if (AB(e.u - this.su) < this.half + .08) { e.dead = true; this.ev('toca', e); this.lose(1); } else e.past = true; }
       if (e.d < 1 && !e.dead) { e.dead = true; this.ev('passa', e); this.lose(1); }
     }
