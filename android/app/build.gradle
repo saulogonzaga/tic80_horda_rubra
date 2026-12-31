@@ -1,0 +1,20 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'br.com.gonzagabrothers.hordarubra'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'br.com.gonzagabrothers.hordarubra'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '0.1'
+    }
+    // Chave só de teste, pública de propósito: deixa cada versão instalar por cima da anterior.
+    // Para a loja, criar outra chave e nunca colocar no repositório.
+    signingConfigs { teste { storeFile file('teste.keystore'); storePassword 'hordarubra'; keyAlias 'teste'; keyPassword 'hordarubra' } }
+    buildTypes { release { signingConfig signingConfigs.teste; minifyEnabled false } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    sourceSets { main { assets.srcDirs = ['../dist'] } } // dist/index.html, feito por montar.mjs
+    lint { checkReleaseBuilds false }
+}

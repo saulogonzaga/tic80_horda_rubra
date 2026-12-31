@@ -1,0 +1,14 @@
+{
+  "name": "horda-rubra-android",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node montar.mjs",
+    "simular": "node testes/simular.mjs"
+  },
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^6.0.2",
+    "esbuild": "^0.28.2",
+    "three": "^0.180.0"
+  }
+}

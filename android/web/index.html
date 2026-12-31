@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Horda Rubra 3D</title>
+<meta name="claude:search" content="Jogo de tiro em 3D para celular, em pé. O Esquadrão Azul atira sozinho e o jogador arrasta o dedo para os lados, contra a Horda Rubra numa ponte de uma metrópole à noite, com portais de soma, caixas de armas e chefes. Lembra os jogos de anúncio do tipo lane shooter.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+/*FONTE*/
+:root{color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#07041a;overflow:hidden;overscroll-behavior:none}
+body{font-family:HR,"Barlow Condensed",sans-serif;font-style:italic;font-weight:800;color:#fff;user-select:none;-webkit-user-select:none}
+[hidden]{display:none!important}
+#palco{position:relative;height:100%;margin:0 auto;overflow:hidden;touch-action:none;opacity:0;transition:opacity .4s}.pronto #palco{opacity:1}
+#tela{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hud{position:absolute;inset:0 0 auto;padding:max(.7em,env(safe-area-inset-top),var(--topo,0px)) .8em 2.6em;background:linear-gradient(#08041ce0,#08041c00);pointer-events:none}
+.linha3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6em}
+.cx{height:2.9em;display:flex;align-items:center;justify-content:center;gap:.4em;background:#0e082ccc;border:2px solid #a06effa6;border-radius:.7em;position:relative;overflow:hidden}
+.cx b{font-size:2em;line-height:1;text-shadow:0 .08em 0 #0a0618}
+.cx svg{height:1.9em;fill:#d5dcea}#hw{width:3.2em}#ht{color:#ffd23c;font-variant-numeric:tabular-nums}
+#hn.max{color:#8fd4ff}
+#turbo{position:absolute;inset:auto 0 0;height:.32em;background:#ff9a3c;transform-origin:0 0;transform:scaleX(0)}
+.dano{animation:dano .3s}@keyframes dano{0%{color:#ff4a3a;transform:scale(1.35)}}
+#barra,#linha{margin-top:.9em;height:1.2em;display:flex;align-items:center;gap:.6em}
+#barra b{font-size:1.5em;color:#ff6a40;text-shadow:0 0 .3em #0a0618}
+.trilho{flex:1;height:1.05em;background:#0e082ce6;border-radius:1em;padding:.16em;overflow:hidden}
+#vida{height:100%;border-radius:1em;background:linear-gradient(#ff8a50,#c4121c);transform-origin:0 0}
+#linha{position:relative;margin-inline:.4em 1em}#linha .f{position:absolute;inset:.45em 0;background:#0e082ce6;border-radius:1em;overflow:hidden}#anda{height:100%;background:#8fd4ff;transform-origin:0 0}
+#marcos{position:absolute;inset:0}#marcos i{position:absolute;top:.2em;width:.8em;height:.8em;margin-left:-.4em;border-radius:.2em;background:#f0321e;border:1.5px solid #0e082c;transform:rotate(45deg)}#marcos .g{width:1.15em;height:1.15em;top:.02em;margin-left:-.57em;box-shadow:0 0 0 2px #ffd23c}#marcos .ok{background:#6b7288}
+#pausa{position:absolute;right:.8em;top:calc(max(.7em,env(safe-area-inset-top),var(--topo,0px)) + 5.6em);width:44px;height:44px;border:0;border-radius:50%;background:#0e082ca6;padding:13px 14px;display:flex;justify-content:space-between}#pausa[hidden]{display:none}#pausa i{width:5px;height:18px;background:#d5dcea;border-radius:2px}
+#msg{white-space:pre-line;position:absolute;inset:25% 0 auto;text-align:center;font-size:2.9em;line-height:1;opacity:0;pointer-events:none;-webkit-text-stroke:.16em #0a0618;paint-order:stroke fill}
+#msg.vai{opacity:1;animation:vai .3s cubic-bezier(.2,1.6,.4,1)}@keyframes vai{0%{transform:scale(.3);opacity:0}}
+.solta{position:absolute;font-size:3.4em;line-height:1;pointer-events:none;translate:-50% -50%;animation:solta .9s forwards;-webkit-text-stroke:.16em #0a0618;paint-order:stroke fill}@keyframes solta{0%{transform:scale(.4)}18%{transform:scale(1.15)}30%{transform:scale(1)}70%{opacity:1}100%{transform:translateY(-1.6em);opacity:0}}
+#dica{position:absolute;inset:auto 0 max(5%,env(safe-area-inset-bottom));display:grid;justify-items:center;gap:1.5em;pointer-events:none;transition:opacity .4s}#dica.sai{opacity:0}
+#dica span{font-size:1.4em;text-shadow:0 0 .4em #0a0618,0 0 .2em #0a0618}#dica i{width:12em;height:.5em;border-radius:1em;background:#0e082cb0;position:relative}#dica i::after{content:"";position:absolute;width:2.4em;height:2.4em;top:-.95em;left:0;border-radius:50%;background:#2f8dff;border:3px solid #cfe8ff;animation:arr 1.8s ease-in-out infinite alternate}@keyframes arr{to{left:calc(100% - 2.4em)}}
+.painel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:max(6%,env(safe-area-inset-top),var(--topo,0px)) 1.6em max(4%,env(safe-area-inset-bottom))}
+#p-titulo{background:linear-gradient(#08041cd9 0,#08041c66 34%,#08041c00 50%,#08041c00 68%,#08041ce6)}
+h1{margin:.32em 0 0;font-size:7.6em;line-height:.8;letter-spacing:-.01em;filter:drop-shadow(0 .05em 0 #0a0618) drop-shadow(0 0 .25em #ff2a1c70)}h1 span{display:block}h1 .h{color:#ff3b26}h1 .r{color:#fff;margin-left:.35em}
+.cta{margin-top:auto;font-size:2.4em;animation:pulsa 1.1s infinite alternate}@keyframes pulsa{to{opacity:.45}}
+.pe{margin:.7em 0 0;font-size:1.15em;color:#c9bff0}#rec{color:#ffd23c;font-size:1.5em;margin:.9em 0 0;min-height:1.2em}
+#p-historia{background:#08041cd9;justify-content:center}#p-historia p{font-size:2.15em;line-height:1.28;margin:0;max-width:11.5em;text-wrap:balance}#p-historia .cta{margin-top:1.4em;font-size:2em;color:#ffd23c}.v{color:#ff5a3a}.a{color:#6fb4ff}
+#p-fim,#p-pausa{background:#08041cb8;justify-content:center;gap:1.1em}#p-fim h2,#p-pausa h2{margin:0;font-size:3.7em;line-height:.95;text-wrap:balance}.bom{color:#ffd23c}.ruim{color:#ff5a3a}
+#fx{font-size:1.65em;line-height:1.25;margin:0;max-width:14em;text-wrap:balance}dl{display:flex;gap:2.4em;margin:.4em 0}dl div{display:flex;flex-direction:column-reverse}dt{font-size:1.25em;color:#c9bff0}dd{margin:0;font-size:3.4em;line-height:1}
+#p-fim .cta{margin-top:.5em;font-size:2.1em}
+.bt{font:inherit;font-size:1.8em;color:#fff;background:#1f6dff;border:0;border-radius:.5em;padding:.5em 1.2em;min-width:10em;min-height:44px;cursor:pointer}.bt.s{background:#2b2160}.bt:focus-visible,#pausa:focus-visible{outline:3px solid #ffd23c}
+</style>
+</head>
+<body>
+<div id="palco">
+<canvas id="tela"></canvas>
+<div id="hud" hidden>
+  <div class="linha3">
+    <div class="cx"><svg viewBox="0 0 44 36" aria-hidden="true"><circle cx="22" cy="23" r="11" fill="#f0b48c"/><path d="M6 20a16 16 0 0 1 32 0z" fill="#2f8dff"/><rect x="1" y="18" width="42" height="6" rx="3" fill="#1558dc"/><ellipse cx="15" cy="11" rx="5" ry="2.6" fill="#a8dbff" transform="rotate(-30 15 11)"/></svg><b id="hn">×1</b><i id="turbo"></i></div>
+    <div class="cx"><b id="ht">5:00</b></div>
+    <div class="cx"><svg id="hw" viewBox="0 0 64 38" aria-hidden="true"></svg><b id="hl">N1</b></div>
+  </div>
+  <div id="barra" hidden><b>Chefe</b><div class="trilho"><div id="vida"></div></div></div>
+  <div id="linha"><div class="f"><div id="anda"></div></div><div id="marcos"></div></div>
+</div>
+<div id="soltas"></div>
+<div id="msg" aria-live="polite"></div>
+<div id="dica" class="sai"><i></i><span>Arraste para os lados</span></div>
+<button id="pausa" aria-label="Pausar" hidden><i></i><i></i></button>
+<section class="painel" id="p-titulo"><h1><span class="h">Horda</span><span class="r">Rubra</span></h1><p id="rec"></p><div class="cta">Toque para jogar</div><p class="pe">©2026 by GonzagaBrothers</p></section>
+<section class="painel" id="p-historia" hidden><p>A <span class="v">Horda Rubra</span> tomou a metrópole. Só o <span class="a">Esquadrão Azul</span> ainda resiste, e o caminho até a fundição onde ela fabrica suas máquinas passa por cinco frentes.</p><div class="cta">Toque para começar</div></section>
+<section class="painel" id="p-fim" hidden><h2 id="ft"></h2><p id="fx"></p><dl><div><dt>inimigos</dt><dd id="fk">0</dd></div><div><dt>recorde</dt><dd id="fr">0</dd></div></dl><div class="cta">Toque para recomeçar</div></section>
+<section class="painel" id="p-pausa" hidden><h2>Pausa</h2><button class="bt" id="bcont">Continuar</button><button class="bt s" id="bsom">Desligar o som</button><button class="bt s" id="bsai">Sair para o início</button></section>
+</div>
+<!--JOGO-->
+</body>
+</html>
