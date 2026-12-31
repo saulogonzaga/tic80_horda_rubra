@@ -1,7 +1,7 @@
 -- title:  Horda Rubra
 -- author: GonzagaBrothers
 -- desc:   Segure a Horda Rubra em cinco fases, com portais, armas e chefes
--- version: 1.3
+-- version: 1.4
 -- input:  mouse
 -- script: lua
 -- saveid: esquadraoazul1
@@ -15,28 +15,29 @@ TURBO=.6         -- segundos de tiro acelerado por soldado que passar do limite
 TURBOMAX=4       -- maximo acumulado, em segundos
 VF=0.0100        -- velocidade do chao, portais e caixas
 WPN={
- {n="PISTOLA",      per=22,dmg=1.0,rng=2.25,spd=.13},
- {n="METRALHADORA", per=8, dmg=.72,rng=2.25,spd=.16},
- {n="ESPINGARDA",   per=36,dmg=1.05,rng=2,spd=.14},
- {n="FOGUETE",      per=72,dmg=4.4,rng=2.25,spd=.085},
+ {n="PISTOLA",      per=22,dmg=1.0,rng=2.6,spd=.13},
+ {n="METRALHADORA", per=8, dmg=.72,rng=2.6,spd=.16},
+ {n="ESPINGARDA",   per=36,dmg=1.05,rng=2.4,spd=.14},
+ {n="FOGUETE",      per=72,dmg=4.4,rng=2.6,spd=.085},
 }
 LVL={1,1.45,2}
 -- fases: off/k = ponto da curva de portais, caixas e tipos de inimigo; r0/r1 = inimigos por segundo no comeco e no fim;
 -- gap = respiro entre ondas, em segundos; eh = vida da horda; ve = velocidade; bh = horda durante os chefes;
 -- run/sh = corredores e escudeiros por onda; gv = quanto os portais nascem negativos; cx = dureza das caixas; bs = vida dos 5 chefes
 STG={
- {nm="METR`OPOLE NOTURNA",off=0,k=1,r0=1.6,r1=10.5,gap=7,eh=0.229,ve=0.0085,bh=.5,run=0,sh=0,gv=0.5,cx=1.2,bs={280,440,630,820,850}},
- {nm="CIDADE EM RU`INAS",off=70,k=.75,r0=2.6,r1=11.5,gap=6,eh=0.230,ve=0.0083,bh=.5,run=2,sh=0,gv=0.5,cx=1.2,bs={480,590,710,830,990}},
- {nm="USINA QU`IMICA",off=80,k=.75,r0=3.4,r1=12.5,gap=5,eh=0.182,ve=0.0085,bh=.5,run=3,sh=1,gv=1,cx=1.2,bs={540,660,770,900,1160}},
- {nm="ESTA|C~AO ESPACIAL",off=90,k=.75,r0=4.2,r1=13.5,gap=4,eh=0.135,ve=0.0087,bh=.5,run=3,sh=1,gv=.75,cx=1.2,bs={530,640,700,850,900}},
- {nm="FUNDI|C~AO",off=100,k=.75,r0=5,r1=15,gap=4,eh=0.129,ve=0.0087,bh=.5,run=4,sh=2,gv=0.75,cx=1.2,bs={520,600,660,770,910}},
+ {nm="METR`OPOLE NOTURNA",off=0,k=1,r0=1.1,r1=9.5,gap=7,eh=0.099,ve=0.0060,bh=.5,run=0,sh=0,gv=0.5,cx=1.2,bs={250,400,570,740,760}},
+ {nm="CIDADE EM RU`INAS",off=70,k=.75,r0=2.2,r1=10.5,gap=6,eh=0.120,ve=0.0058,bh=.5,run=2,sh=0,gv=0.5,cx=1.2,bs={430,530,640,750,890}},
+ {nm="USINA QU`IMICA",off=80,k=.75,r0=3,r1=11,gap=5,eh=0.084,ve=0.0060,bh=.5,run=3,sh=1,gv=1,cx=1.2,bs={460,560,650,760,990}},
+ {nm="ESTA|C~AO ESPACIAL",off=90,k=.75,r0=3.6,r1=11.7,gap=4,eh=0.052,ve=0.0061,bh=.5,run=3,sh=1,gv=.75,cx=1.2,bs={450,540,600,720,760}},
+ {nm="FUNDI|C~AO",off=100,k=.75,r0=4.2,r1=12.4,gap=4,eh=0.057,ve=0.0061,bh=.5,run=4,sh=2,gv=0.75,cx=1.2,bs={470,540,590,690,820}},
 }
-BANDA=1.8         -- largura do bloco da horda (o corredor todo tem 2)
+BANDA0=.7        -- largura do bloco da horda no comeco da fase (a ponte tem 2)
+BANDA1=.9       -- largura do bloco no fim da fase
 ITEM=12          -- segundos entre um item e outro
 LARG=.62         -- largura de portais e caixas
-ATRAI=.006      -- quanto os inimigos se desviam para o esquadrao quando chegam perto
+TROCA=5          -- a cada tantos segundos o bloco da horda muda de lado
 DURO=.35         -- dureza de portais e caixas (o alcance das armas e curto)
-MULT=2.6         -- multiplica a quantidade de inimigos comuns
+MULT=2         -- multiplica a quantidade de inimigos comuns
 RALO=.45         -- horda que continua vindo no respiro entre ondas
 ONDA=8           -- segundos de ataque em cada onda
 BOSS={{t=60,k="bA"},{t=120,k="bB"},{t=180,k="bA",pal=1},{t=240,k="bB",pal=2},{t=300,k="bC",big=true}}
@@ -192,7 +193,7 @@ end
 -- ===== partida =====
 function newgame(k,nn,ww,ll,kk)
  if stage~=k or not SG then setstage(k) end
- frame=0 su=0 hc=0 hv=.004 n=nn or 1 w=ww or 1 lv=ll or 1 acc_=0 who=0 kills=kk or 0 lost=0 intro=150
+ frame=0 su=0 hc=9 n=nn or 1 w=ww or 1 lv=ll or 1 acc_=0 who=0 kills=kk or 0 lost=0 intro=150
  en={} ob={} bl={} fx={} tx={} boss=nil bi=1 nextob=1 obn=0 spawnacc=0 shake=0 flash=0 msg=nil lasthit=-99 turbo=0
  for i=1,20 do mz={} end form() end
 function form() -- posicoes do esquadrao
@@ -333,8 +334,9 @@ function update()
  frame=frame+1 local s=frame/60
  input() local lim=MX(.35,1-half) su=MX(-lim,MN(lim,su))
  scroll=scroll+VF
- -- horda: um bloco que serpenteia pelo corredor
- hc=hc+hv local lm=MX(.05,.95-BANDA/2) if AB(hc)>lm then hv=-hv hc=hc>0 and lm or -lm end if frame%240==0 then hv=(R()<.5 and -1 or 1)*(.001+R()*.004) end
+ -- horda: um bloco que troca de lado; todos andam reto, entao quem fica parado perde
+ BANDA=BANDA0+(BANDA1-BANDA0)*MN(1,s/STAGE)
+ if frame%(TROCA*60)==1 then local m=.93-BANDA/2 local c repeat c=R(-1,1)*m until AB(c-hc)>.1 hc=c end
  if not(boss and boss.dead) and not(bi>#BOSS and not boss) then
   spawnacc=spawnacc+rate(s)/60 special(s)
   local g=(stage==1 and s<20) and 1 or MN(12,3+F(s/25)) if spawnacc>=g then spawnacc=spawnacc-g row(g,6,s) end end
@@ -348,8 +350,6 @@ function update()
  -- inimigos
  local o={} for _,e in ipairs(en) do
   if not e.dead then e.d=e.d-e.v
-   if e.d<2.6 and e.d>D0 then -- fim da mureta: avancam sobre o esquadrao
-     local du=su-e.u if AB(du)>.05 then e.u=e.u+(du>0 and ATRAI or -ATRAI) end end
    if e.d<=D0 and not e.past then
      if AB(e.u-su)<half+.08 then e.dead=true boom(X(e.u,e.d),Y(e.d)-10,true) lose(1) else e.past=true end end
    if e.d<1.0 and not e.dead then e.dead=true if n>0 then lose(1) end end end

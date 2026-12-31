@@ -16,7 +16,7 @@ Arraste o dedo ou o mouse sobre a imagem do jogo, ou use as setas. O tiro é aut
 ## Regras
 
 - São 5 fases de 5 minutos, com um chefe por minuto e um chefão no final.
-- Tudo vem pelo mesmo corredor: horda, portais, caixas e chefes. Cada inimigo que encosta ou passa tira um soldado.
+- Tudo vem pelo mesmo corredor: horda, portais, caixas e chefes. Cada inimigo que encosta ou passa tira um soldado. Os inimigos andam reto, em blocos que trocam de lado, então quem fica parado perde.
 - Atirar num portal aumenta o número dele, e quebrar uma caixa dá a arma mostrada. Os dois param as balas, e dá para desviar deles.
 - O par x2 e ÷2 fecha o corredor, então é preciso escolher um lado.
 - O esquadrão vai até 20 soldados. O que passar disso vira tiro acelerado, por até 4 segundos.
